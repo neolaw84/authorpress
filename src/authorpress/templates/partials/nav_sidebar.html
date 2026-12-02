@@ -1,0 +1,29 @@
+<aside id="ap-sidebar" class="ap-sidebar" aria-label="Section navigation">
+  {% for section in nav_sidebar %}
+  <div>
+    {% if section.heading %}
+    <h2 class="ap-sidebar-heading">{{ section.heading }}</h2>
+    {% endif %}
+    <ul class="ap-sidebar-list">
+      {% for item in section.items %}
+      <li>
+        <a href="{{ item.href }}" class="ap-sidebar-link">{{ item.label }}</a>
+        {% if item.serial_anchors %}
+        <ul class="ap-sidebar-anchors">
+          {% if item.serial_anchors.entry_chapter %}
+          <li><a href="{{ item.serial_anchors.entry_chapter.url }}">Start: Vol. {{ item.serial_anchors.entry_chapter.volume_number }}, Ch. {{ item.serial_anchors.entry_chapter.number }}</a></li>
+          {% endif %}
+          {% if item.serial_anchors.current_volume_start and item.serial_anchors.current_volume_start.url != item.serial_anchors.entry_chapter.url %}
+          <li><a href="{{ item.serial_anchors.current_volume_start.url }}">Vol. {{ item.serial_anchors.current_volume_start.volume_number }} Start</a></li>
+          {% endif %}
+          {% if item.serial_anchors.latest_chapter %}
+          <li><a href="{{ item.serial_anchors.latest_chapter.url }}">Latest: Vol. {{ item.serial_anchors.latest_chapter.volume_number }}, Ch. {{ item.serial_anchors.latest_chapter.number }}</a></li>
+          {% endif %}
+        </ul>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endfor %}
+</aside>

@@ -1,0 +1,35 @@
+<article class="ap-card">
+  {% if item.cover_type == 'image' and item.cover_image %}
+  <div class="ap-card-cover">
+    <img src="{{ rel_url(item.cover_image) }}" alt="Cover of {{ item.title }}">
+  </div>
+  {% else %}
+  <div class="ap-card-cover-dossier">
+    {% if item.stamp %}<span class="ap-stamp">{{ item.stamp }}</span>{% endif %}
+    {% if item.dossier_ref %}<div class="ap-card-meta">{{ item.dossier_ref }}</div>{% endif %}
+    <h4>{{ item.title }}</h4>
+  </div>
+  {% endif %}
+  <div class="ap-card-meta">
+    <span>{{ item.badge }}</span>
+  </div>
+  <h3>{{ item.title }}</h3>
+  {% if item.subtitle %}<p class="ap-card-meta">{{ item.subtitle }}</p>{% endif %}
+  {% if item.synopsis %}<p>{{ item.synopsis }}</p>{% endif %}
+  {% if item.tags %}
+  <div class="ap-tags">
+    {% for tag in item.tags %}
+    <span class="ap-tag">{{ tag }}</span>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <div class="ap-card-actions">
+    {% if item.excerpt_html %}
+    <button type="button" class="ap-btn ap-btn-sm" data-excerpt-id="{{ item.id }}">Read Excerpt</button>
+    <template id="excerpt-data-{{ item.id }}" data-title="{{ item.excerpt_title or item.title }}" data-url="{{ item.excerpt_buy_url or item.url }}" data-label="{{ item.excerpt_buy_label or item.primary_action_label }}">
+      {{ item.excerpt_html | safe }}
+    </template>
+    {% endif %}
+    <a href="{{ item.url }}" class="ap-btn ap-btn-primary ap-btn-sm"{% if item.is_external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.primary_action_label }}</a>
+  </div>
+</article>

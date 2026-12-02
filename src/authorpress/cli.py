@@ -7,7 +7,11 @@ from pathlib import Path
 import click
 
 from . import __version__
-from .config import ConfigError, load_site_config
+from .builders import SiteBuilder
+from .config import ConfigError
+from .content import FrontMatterError
+from .delta.media import ExifPolicyError
+from .markdown import AccordionSyntaxError
 
 
 @click.group()
@@ -62,14 +66,27 @@ def build(
 ) -> None:
     """Compile site content into dist/ using delta builds."""
     try:
-        cfg = load_site_config(root.resolve())
-    except ConfigError as exc:
+        result = SiteBuilder().build(
+            root.resolve(),
+            out_dir=out.resolve() if out else None,
+            full_rebuild=full_rebuild,
+            include_future=include_future,
+            emit_changed_urls=emit_changed_urls.resolve() if emit_changed_urls else None,
+        )
+    except (
+        ConfigError,
+        FrontMatterError,
+        AccordionSyntaxError,
+        ExifPolicyError,
+        FileNotFoundError,
+    ) as exc:
         raise click.ClickException(str(exc)) from exc
-    dest = out or (root.resolve() / "dist")
+
+    r = result.report
     click.echo(
-        f"Loaded '{cfg.site.title}' ({len(cfg.collections)} collections); "
-        f"build target={dest} full={full_rebuild} future={include_future} "
-        f"changed_urls={emit_changed_urls} (pipeline wired in Phase 3)."
+        f"Built '{result.config.site.title}' -> {result.dist_dir} "
+        f"(pages={result.pages_total}, added={len(r.added)}, "
+        f"modified={len(r.modified)}, deleted={len(r.deleted)}, skipped={len(r.skipped)})"
     )
 
 

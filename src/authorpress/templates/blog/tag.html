@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="ap-section">
+  <div class="ap-container">
+    <div class="ap-card-meta">
+      <a href="{{ blog.url }}">&larr; {{ blog.title }}</a>
+    </div>
+    <div class="ap-section-header">
+      <div>
+        <div class="ap-section-eyebrow">Tag Archive</div>
+        <h1 class="ap-section-title">#{{ tag_name }}</h1>
+      </div>
+    </div>
+    <div class="ap-grid">
+      {% for post in tag_posts %}
+        {% include "partials/post_card.html" %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

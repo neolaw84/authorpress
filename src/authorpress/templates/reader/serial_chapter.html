@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block progress_bar %}<div id="ap-progress-bar" class="ap-progress-bar"></div>{% endblock %}
+{% block content %}
+<div id="ap-serial-chapter-meta"
+     data-serial-id="{{ serial.id }}"
+     data-chapter-url="{{ chapter.url }}"
+     data-chapter-label="Vol. {{ chapter.volume_number }}, Ch. {{ chapter.number }}: {{ chapter.title }}"></div>
+
+<div class="ap-reader-shell">
+  <aside id="ap-reader-toc" class="ap-reader-toc" aria-label="Serial Volume and Chapter Navigation">
+    <div class="ap-reader-controls">
+      <button id="ap-font-toggle" class="ap-btn ap-btn-sm" type="button">Serif/Sans</button>
+      <button id="ap-font-dec" class="ap-btn ap-btn-sm" type="button" aria-label="Decrease font size">A-</button>
+      <button id="ap-font-inc" class="ap-btn ap-btn-sm" type="button" aria-label="Increase font size">A+</button>
+    </div>
+
+    <h2 class="ap-sidebar-heading">{{ serial.title }}</h2>
+    <ul class="ap-toc-list">
+      <li class="ap-toc-item"><a href="{{ serial.url }}">Serial Index</a></li>
+      {% if serial.entry_chapter %}
+      <li class="ap-toc-item"><a href="{{ serial.entry_chapter.url }}">Start (Vol. 1, Ch. {{ serial.entry_chapter.number }})</a></li>
+      {% endif %}
+      {% if serial.current_volume_start %}
+      <li class="ap-toc-item"><a href="{{ serial.current_volume_start.url }}">Vol. {{ serial.current_volume.number }} Start</a></li>
+      {% endif %}
+      {% if serial.latest_chapter %}
+      <li class="ap-toc-item"><a href="{{ serial.latest_chapter.url }}">Latest (Vol. {{ serial.latest_chapter.volume_number }}, Ch. {{ serial.latest_chapter.number }})</a></li>
+      {% endif %}
+    </ul>
+
+    <h2 class="ap-sidebar-heading">Chapters</h2>
+    {% for vol in serial.volumes %}
+    <details{% if vol.slug == chapter.volume_slug %} open{% endif %}>
+      <summary class="ap-sidebar-link">{{ vol.title }}</summary>
+      <ul class="ap-toc-list">
+        {% for ch in vol.chapters %}
+        <li class="ap-toc-item level-2">
+          <a href="{{ ch.url }}"{% if ch.url == chapter.url %} class="is-active"{% endif %}>Ch. {{ ch.number }}: {{ ch.title }}</a>
+        </li>
+        {% endfor %}
+      </ul>
+    </details>
+    {% endfor %}
+  </aside>
+
+  <div class="ap-reader-main">
+    <article class="ap-reader-article">
+      {% include "partials/serial_anchors.html" %}
+
+      {% if chapter.is_volume_transition %}
+      <div class="ap-volume-banner">
+        <strong>Beginning {{ chapter.volume_title }}</strong>
+      </div>
+      {% endif %}
+
+      <header class="ap-reader-header">
+        <div class="ap-card-meta">
+          <a href="{{ serial.url }}">{{ serial.title }}</a>
+          <span>&middot;</span>
+          <span>{{ chapter.volume_title }}</span>
+        </div>
+        <h1>Chapter {{ chapter.number }}: {{ chapter.title }}</h1>
+        <div class="ap-reader-meta">
+          {% if chapter.publish_date %}
+          <time datetime="{{ chapter.publish_date.isoformat() }}">{{ chapter.publish_date.strftime('%B %d, %Y') }}</time>
+          {% endif %}
+          <span>{{ rendered.reading_minutes }} min read</span>
+          <span>{{ "{:,}".format(rendered.word_count) }} words</span>
+        </div>
+      </header>
+
+      {% if author_note_html and chapter.author_note_position == 'top' %}
+      <details class="ap-accordion" open>
+        <summary class="ap-accordion__summary">
+          <span class="ap-accordion__title">Author's Note</span>
+          <span class="ap-accordion__indicator" aria-hidden="true"></span>
+        </summary>
+        <div class="ap-accordion__body ap-prose">{{ author_note_html | safe }}</div>
+      </details>
+      {% endif %}
+
+      <div class="ap-prose">
+        {{ rendered.html | safe }}
+      </div>
+
+      {% if author_note_html and chapter.author_note_position == 'bottom' %}
+      <details class="ap-accordion" open>
+        <summary class="ap-accordion__summary">
+          <span class="ap-accordion__title">Author's Note</span>
+          <span class="ap-accordion__indicator" aria-hidden="true"></span>
+        </summary>
+        <div class="ap-accordion__body ap-prose">{{ author_note_html | safe }}</div>
+      </details>
+      {% endif %}
+
+      <nav class="ap-chapter-nav" aria-label="Chapter navigation">
+        {% if chapter.prev_chapter %}
+        <a href="{{ chapter.prev_chapter.url }}" class="ap-btn ap-btn-sm">&larr; Prev: {{ chapter.prev_chapter.title }}</a>
+        {% else %}
+        <span></span>
+        {% endif %}
+        <a href="{{ serial.url }}" class="ap-btn ap-btn-sm">Index</a>
+        {% if chapter.next_chapter %}
+        <a href="{{ chapter.next_chapter.url }}" class="ap-btn ap-btn-primary ap-btn-sm">Next: {{ chapter.next_chapter.title }} &rarr;</a>
+        {% endif %}
+      </nav>
+    </article>
+  </div>
+</div>
+{% endblock %}

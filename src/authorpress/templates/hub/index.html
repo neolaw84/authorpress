@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block content %}
+  {% for sec in homepage_sections %}
+    {% if sec.type == 'hero' %}
+    <section class="ap-hero">
+      <div class="ap-container">
+        {% if sec.badge %}<div class="ap-hero-badge">{{ sec.badge }}</div>{% endif %}
+        <h1 class="ap-hero-title">{{ sec.headline or config.site.title }}</h1>
+        {% if sec.lead %}<p class="ap-hero-lead">{{ sec.lead }}</p>{% endif %}
+      </div>
+    </section>
+
+    {% elif sec.type == 'serial_spotlight' and sec.serial %}
+    <section class="ap-section">
+      <div class="ap-container">
+        <div class="ap-section-header">
+          <div>
+            <div class="ap-section-eyebrow">{{ sec.eyebrow or sec.serial.badge }}</div>
+            <h2 class="ap-section-title"><a href="{{ sec.serial.url }}">{{ sec.serial.title }}</a></h2>
+            {% if sec.serial.subtitle %}<p class="ap-card-meta">{{ sec.serial.subtitle }}</p>{% endif %}
+          </div>
+          <a href="{{ sec.serial.url }}" class="ap-btn ap-btn-sm">All Chapters &rarr;</a>
+        </div>
+        {% if sec.serial.synopsis %}<p>{{ sec.serial.synopsis }}</p>{% endif %}
+        {% set serial = sec.serial %}
+        {% include "partials/serial_anchors.html" %}
+      </div>
+    </section>
+
+    {% elif sec.type == 'works_grid' %}
+    <section class="ap-section" id="works">
+      <div class="ap-container">
+        <div class="ap-section-header">
+          <div>
+            {% if sec.eyebrow %}<div class="ap-section-eyebrow">{{ sec.eyebrow }}</div>{% endif %}
+            <h2 class="ap-section-title">{{ sec.title or 'Works' }}</h2>
+          </div>
+        </div>
+        <div class="ap-grid">
+          {% for item in sec.cards %}
+            {% include "partials/book_card.html" %}
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    {% elif sec.type == 'catalog_grid' %}
+    <section class="ap-section" id="books">
+      <div class="ap-container">
+        <div class="ap-section-header">
+          <div>
+            {% if sec.eyebrow %}<div class="ap-section-eyebrow">{{ sec.eyebrow }}</div>{% endif %}
+            <h2 class="ap-section-title">{{ sec.title or 'Published Books' }}</h2>
+          </div>
+        </div>
+        <div class="ap-grid">
+          {% for item in sec.cards %}
+            {% include "partials/book_card.html" %}
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    {% elif sec.type == 'recent_posts' and sec.blog %}
+    <section class="ap-section">
+      <div class="ap-container">
+        <div class="ap-section-header">
+          <div>
+            {% if sec.eyebrow %}<div class="ap-section-eyebrow">{{ sec.eyebrow }}</div>{% endif %}
+            <h2 class="ap-section-title">{{ sec.title or sec.blog.title }}</h2>
+            {% if sec.blog.description %}<p class="ap-card-meta">{{ sec.blog.description }}</p>{% endif %}
+          </div>
+          <a href="{{ sec.blog.url }}" class="ap-btn ap-btn-sm">View All &rarr;</a>
+        </div>
+        <div class="ap-grid">
+          {% for post in sec.posts %}
+            {% set blog = sec.blog %}
+            {% include "partials/post_card.html" %}
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    {% elif sec.type == 'about' %}
+    <section class="ap-section" id="about">
+      <div class="ap-container">
+        <div class="ap-section-header">
+          <div>
+            <div class="ap-section-eyebrow">{{ sec.eyebrow or 'Author' }}</div>
+            <h2 class="ap-section-title">{{ sec.title or ('About ' + config.author.name) }}</h2>
+          </div>
+        </div>
+        <div class="ap-prose">
+          {% if sec.rendered_html %}
+            {{ sec.rendered_html | safe }}
+          {% else %}
+            <p>{{ config.author.bio }}</p>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+
+    {% elif sec.type == 'markdown_block' and sec.rendered_html %}
+    <section class="ap-section">
+      <div class="ap-container ap-prose">
+        {{ sec.rendered_html | safe }}
+      </div>
+    </section>
+    {% endif %}
+  {% endfor %}
+{% endblock %}

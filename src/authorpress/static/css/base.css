@@ -1,0 +1,131 @@
+body {
+  background-color: var(--ap-bg);
+  color: var(--ap-text);
+  font-family: var(--ap-font-sans);
+  line-height: 1.65;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+a {
+  color: var(--ap-link);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--ap-link-hover);
+  text-decoration: underline;
+}
+
+.ap-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--ap-accent);
+  color: var(--ap-accent-contrast);
+  padding: 0.6rem 1rem;
+  z-index: 999;
+  font-weight: 600;
+}
+
+.ap-skip-link:focus {
+  left: 0.75rem;
+  top: 0.75rem;
+  border-radius: var(--ap-radius-sm);
+}
+
+.ap-container {
+  width: 100%;
+  max-width: var(--ap-container-width);
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+.ap-main {
+  flex: 1;
+}
+
+/* Editorial prose typography */
+.ap-prose {
+  font-family: var(--ap-font-reading);
+  font-size: var(--ap-reader-font-size);
+  line-height: 1.85;
+  color: var(--ap-text);
+}
+
+.ap-prose h1,
+.ap-prose h2,
+.ap-prose h3,
+.ap-prose h4 {
+  font-family: var(--ap-font-sans);
+  line-height: 1.3;
+  margin-top: 2rem;
+  margin-bottom: 0.85rem;
+  scroll-margin-top: calc(var(--ap-header-height) + 1.25rem);
+}
+
+.ap-prose p,
+.ap-prose ul,
+.ap-prose ol,
+.ap-prose blockquote,
+.ap-prose table {
+  margin-bottom: 1.25rem;
+}
+
+.ap-prose ul,
+.ap-prose ol {
+  padding-left: 1.5rem;
+}
+
+.ap-prose blockquote {
+  border-left: 3px solid var(--ap-accent);
+  padding: 0.4rem 1rem;
+  background: var(--ap-accent-subtle);
+  border-radius: 0 var(--ap-radius-sm) var(--ap-radius-sm) 0;
+  color: var(--ap-text-muted);
+}
+
+.ap-prose code {
+  font-family: var(--ap-font-mono);
+  font-size: 0.88em;
+  background: var(--ap-surface-elevated);
+  padding: 0.15em 0.35em;
+  border-radius: 4px;
+}
+
+.ap-prose pre code {
+  background: transparent;
+  padding: 0;
+}
+
+.ap-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.94rem;
+}
+
+.ap-prose th,
+.ap-prose td {
+  border: 1px solid var(--ap-border);
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+}
+
+.ap-prose th {
+  background: var(--ap-surface-elevated);
+  font-family: var(--ap-font-sans);
+}
+
+.ap-scene-break {
+  border: 0;
+  text-align: center;
+  margin: 2rem 0;
+  color: var(--ap-accent);
+}
+
+.ap-scene-break::after {
+  content: "\25C7 \2022 \25C7";
+  letter-spacing: 0.5em;
+}

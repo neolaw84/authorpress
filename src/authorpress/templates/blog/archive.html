@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="ap-section">
+  <div class="ap-container">
+    <div class="ap-section-header">
+      <div>
+        <div class="ap-section-eyebrow">Blog Archive</div>
+        <h1 class="ap-section-title">{{ blog.title }}</h1>
+        {% if blog.description %}<p class="ap-card-meta">{{ blog.description }}</p>{% endif %}
+      </div>
+      {% if blog.rss %}
+      <a href="{{ blog.url }}feed.xml" class="ap-btn ap-btn-sm">Atom Feed</a>
+      {% endif %}
+    </div>
+
+    {% if page_posts %}
+    <div class="ap-grid">
+      {% for post in page_posts %}
+        {% include "partials/post_card.html" %}
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="ap-card-meta">No entries published yet.</p>
+    {% endif %}
+
+    {% if total_pages > 1 %}
+    <nav class="ap-chapter-nav" aria-label="Archive pagination">
+      {% if prev_page_url %}
+      <a href="{{ prev_page_url }}" class="ap-btn ap-btn-sm">&larr; Newer Entries</a>
+      {% else %}
+      <span></span>
+      {% endif %}
+      <span class="ap-card-meta">Page {{ current_page }} of {{ total_pages }}</span>
+      {% if next_page_url %}
+      <a href="{{ next_page_url }}" class="ap-btn ap-btn-sm">Older Entries &rarr;</a>
+      {% else %}
+      <span></span>
+      {% endif %}
+    </nav>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

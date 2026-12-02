@@ -1,0 +1,23 @@
+:root {
+  --ap-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --ap-font-serif: "Lora", "Newsreader", Georgia, "Times New Roman", serif;
+  --ap-font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+  --ap-font-reading: var(--ap-font-serif);
+
+  --ap-content-width: 72ch;
+  --ap-container-width: 1180px;
+  --ap-sidebar-width: 270px;
+  --ap-header-height: 62px;
+  --ap-radius-sm: 6px;
+  --ap-radius-md: 10px;
+  --ap-radius-lg: 14px;
+  --ap-reader-font-size: 1.08rem;
+}
+
+[data-font="sans"] {
+  --ap-font-reading: var(--ap-font-sans);
+}
+
+[data-font="serif"] {
+  --ap-font-reading: var(--ap-font-serif);
+}

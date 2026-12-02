@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="ap-section">
+  <div class="ap-container ap-reader-article">
+    <header class="ap-reader-header">
+      <h1>{{ page.title }}</h1>
+      {% if page.subtitle %}<p class="ap-card-meta">{{ page.subtitle }}</p>{% endif %}
+    </header>
+    <div class="ap-prose">
+      {{ body_html | safe }}
+    </div>
+  </div>
+</section>
+{% endblock %}

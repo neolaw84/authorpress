@@ -12,15 +12,33 @@ description: >-
 
 AuthorPress is a pure-Python 3.13 static publishing engine (`markdown-it-py`, `Pygments`, `Jinja2`, `Pydantic v2`, `Pillow`) for multi-author websites (blogs, mini-sites, serialized stories) deployed independently to CDNs.
 
-## 1. Environment & Verification Commands
+## 1. Installation & Environment Setup
 
-Run inside the repo's `.venv` (Python 3.13, zero Ruby/Node dependencies):
+AuthorPress requires **Python 3.13+** (zero Ruby or Node.js dependencies). Because `.venv/` is gitignored, create a virtual environment first before installing.
+
+### A. Author Content Repo (No Local Clone of `authorpress`)
 
 ```bash
-# Install editable package + dev tools
-.venv/Scripts/pip install -e ".[dev]"
+# 1. Create and use a Python 3.13 virtual environment
+python -m venv .venv
 
-# Lint & test with mandatory >= 80% coverage gate
+# 2a. Install from PyPI (once published)
+.venv/Scripts/pip install authorpress          # Linux/macOS: .venv/bin/pip install authorpress
+
+# 2b. In the meantime, install directly from GitHub (pin a tag/branch for stability)
+.venv/Scripts/pip install "git+https://github.com/neolaw84/authorpress.git@main"
+```
+
+### B. Developing Inside the `authorpress` Engine Repo
+
+```bash
+# 1. Create .venv (gitignored, so not present after cloning)
+python -m venv .venv
+
+# 2. Install editable package + dev tools
+.venv/Scripts/pip install -e ".[dev]"          # Linux/macOS: .venv/bin/pip install -e ".[dev]"
+
+# 3. Lint & test with mandatory >= 80% coverage gate
 .venv/Scripts/ruff check src tests
 .venv/Scripts/pytest tests --cov=authorpress --cov-report=term-missing --cov-fail-under=80
 ```

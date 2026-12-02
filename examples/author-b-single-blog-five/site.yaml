@@ -1,0 +1,49 @@
+site:
+  title: "Elena Vance — Novellas & Field Notes"
+  domain: "https://elenavance.ink"
+  language: "en"
+  timezone: "UTC"
+  storage_prefix: "ev_"
+
+author:
+  name: "Elena Vance"
+  tagline: "Novellas & Process Fiction"
+  bio: "Five standalone novellas and one ongoing craft blog."
+  copyright: "2026 Elena Vance"
+
+theme:
+  preset: "archival-ink"
+  default_mode: "light"
+
+navigation:
+  layout: "topbar"
+  topbar:
+    - label: "Works"
+      url: "/#works"
+    - label: "Field Notes"
+      collection: "blog"
+    - label: "About"
+      url: "/#about"
+
+auto_discover_minisites: "content/works"
+
+collections:
+  - id: "blog"
+    type: "blog"
+    title: "Field Notes"
+    description: "Short essays and craft dispatches."
+    source_dir: "content/blog"
+    url_prefix: "/blog/"
+    rss: true
+
+homepage:
+  sections:
+    - type: "hero"
+      headline: "Standalone novellas and field notes."
+      lead: "Single-blog topology with five independent reading mini-sites."
+    - type: "works_grid"
+      title: "Standalone Mini-Sites"
+    - type: "recent_posts"
+      collection: "blog"
+      limit: 6
+    - type: "about"

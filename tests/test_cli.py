@@ -46,14 +46,28 @@ def test_cli_build_fails_on_missing_config(tmp_path: Path) -> None:
     assert "Configuration file not found" in res.output
 
 
-def test_cli_subcommands_smoke(tmp_path: Path) -> None:
+def test_cli_init_build_new_and_audit_flow(tmp_path: Path) -> None:
     runner = CliRunner()
-    assert runner.invoke(cli, ["init", str(tmp_path / "out")]).exit_code == 0
-    assert runner.invoke(cli, ["serve", "--root", str(tmp_path)]).exit_code == 0
-    assert runner.invoke(cli, ["audit", "--root", str(tmp_path)]).exit_code == 0
-    res_post = runner.invoke(cli, ["new", "post", "blog", "Hello", "--root", str(tmp_path)])
-    assert res_post.exit_code == 0
-    assert (
-        runner.invoke(cli, ["new", "chapter", "serial", "Ch1", "--root", str(tmp_path)]).exit_code
-        == 0
+    site_dir = tmp_path / "my-site"
+    res_init = runner.invoke(
+        cli, ["init", str(site_dir), "--preset", "two-blogs-serial", "--cdn", "aws"]
     )
+    assert res_init.exit_code == 0
+
+    res_post = runner.invoke(
+        cli, ["new", "post", "articles", "New Engineering Essay", "--root", str(site_dir)]
+    )
+    assert res_post.exit_code == 0
+
+    res_ch = runner.invoke(
+        cli,
+        ["new", "chapter", "main-serial", "Aftermath", "--volume", "1", "--root", str(site_dir)],
+    )
+    assert res_ch.exit_code == 0
+
+    res_build = runner.invoke(cli, ["build", "--root", str(site_dir)])
+    assert res_build.exit_code == 0
+
+    res_audit = runner.invoke(cli, ["audit", "--root", str(site_dir)])
+    assert res_audit.exit_code == 0
+    assert "Audit passed" in res_audit.output

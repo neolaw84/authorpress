@@ -1,0 +1,22 @@
+name: Publish Author Site (GCP Cloud Storage + Cloud CDN OIDC)
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  # schedule:
+  #   - cron: "0 12 * * 2,5"
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    uses: neolaw84/authorpress/.github/workflows/deploy-gcp.yml@main
+    with:
+      gcs_bucket: "my-author-site-bucket"
+      url_map_name: ""
+    secrets: inherit

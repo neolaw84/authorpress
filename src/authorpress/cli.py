@@ -7,11 +7,14 @@ from pathlib import Path
 import click
 
 from . import __version__
+from .audit import audit_site
 from .builders import SiteBuilder
 from .config import ConfigError
 from .content import FrontMatterError
 from .delta.media import ExifPolicyError
 from .markdown import AccordionSyntaxError
+from .scaffold import create_chapter, create_post, init_site
+from .server import DevServer
 
 
 @click.group()
@@ -38,7 +41,11 @@ def cli() -> None:
 )
 def init(target_dir: Path, preset: str, cdn: str) -> None:
     """Scaffold a new author content repository."""
-    click.echo(f"Scaffolding '{preset}' site at {target_dir} for CDN '{cdn}' (coming in Phase 5).")
+    try:
+        root = init_site(target_dir, preset=preset, cdn=cdn)
+    except FileExistsError as exc:
+        raise click.ClickException(str(exc)) from exc
+    click.echo(f"Initialized '{preset}' author site at {root} (CDN workflow: {cdn}).")
 
 
 @cli.command()
@@ -100,7 +107,8 @@ def build(
 @click.option("--port", type=int, default=4000, show_default=True, help="HTTP port.")
 def serve(root: Path, port: int) -> None:
     """Run local preview server with incremental rebuild on save."""
-    click.echo(f"Preview server for {root} on port {port} (coming in Phase 5).")
+    click.echo(f"Serving {root.resolve()} at http://127.0.0.1:{port} (Ctrl+C to stop)")
+    DevServer(root.resolve(), port=port).serve(watch_changes=True)
 
 
 @cli.command()
@@ -118,7 +126,18 @@ def serve(root: Path, port: int) -> None:
 )
 def audit(root: Path, denylist: str) -> None:
     """Run OPSEC, EXIF, link integrity, and CSS separation checks on dist/."""
-    click.echo(f"Audit for {root} denylist='{denylist}' (coming in Phase 5).")
+    dist_dir = root.resolve() / "dist"
+    terms = [t.strip() for t in denylist.split(",") if t.strip()]
+    report = audit_site(dist_dir, denylist=terms)
+    for finding in report.findings:
+        click.echo(
+            f"[{finding.level.upper()}] ({finding.category}) {finding.path}: {finding.message}"
+        )
+    if not report.passed:
+        raise click.ClickException(
+            f"Audit failed: {len(report.errors)} error(s), {len(report.warnings)} warning(s)."
+        )
+    click.echo(f"Audit passed ({len(report.warnings)} warning(s)).")
 
 
 @cli.group()
@@ -136,7 +155,11 @@ def new() -> None:
 )
 def new_post(blog_id: str, title: str, root: Path) -> None:
     """Create a new dated Markdown post in a configured blog."""
-    click.echo(f"Scaffold post '{title}' in blog '{blog_id}' under {root} (coming in Phase 5).")
+    try:
+        out_path = create_post(root.resolve(), blog_id, title)
+    except (ConfigError, ValueError, FileExistsError) as exc:
+        raise click.ClickException(str(exc)) from exc
+    click.echo(f"Created post: {out_path}")
 
 
 @new.command("chapter")
@@ -150,7 +173,8 @@ def new_post(blog_id: str, title: str, root: Path) -> None:
 )
 def new_chapter(serial_id: str, title: str, volume: int, root: Path) -> None:
     """Create a new chapter in a serialized story."""
-    click.echo(
-        f"Scaffold chapter '{title}' in serial '{serial_id}' vol {volume} under {root} "
-        "(coming in Phase 5)."
-    )
+    try:
+        out_path = create_chapter(root.resolve(), serial_id, title, volume=volume)
+    except (ConfigError, ValueError, FileExistsError) as exc:
+        raise click.ClickException(str(exc)) from exc
+    click.echo(f"Created chapter: {out_path}")

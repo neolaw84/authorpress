@@ -1,0 +1,19 @@
+name: Publish Author Site (Cloudflare)
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  # Uncomment for scheduled twice-weekly serial releases (Tue/Fri 12:00 UTC):
+  # schedule:
+  #   - cron: "0 12 * * 2,5"
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    uses: neolaw84/authorpress/.github/workflows/deploy-cloudflare.yml@main
+    with:
+      deploy_target: "pages"
+      project_or_bucket: "my-author-site"
+    secrets: inherit

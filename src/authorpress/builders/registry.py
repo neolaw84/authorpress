@@ -7,10 +7,12 @@ import sys
 from pathlib import Path
 
 from .base import BaseBuilder
+from .dossier_builder import DossierBuilder
 from .minisite_builder import StandardMiniSiteBuilder
 
 BUILDER_REGISTRY: dict[str, type[BaseBuilder]] = {
     "standard": StandardMiniSiteBuilder,
+    "dossier": DossierBuilder,
 }
 
 

@@ -126,9 +126,18 @@ def serve(root: Path, port: int) -> None:
 )
 def audit(root: Path, denylist: str) -> None:
     """Run OPSEC, EXIF, link integrity, and CSS separation checks on dist/."""
-    dist_dir = root.resolve() / "dist"
+    site_root = root.resolve()
+    dist_dir = site_root / "dist"
+    base_url = "/"
+    if (site_root / "site.yaml").exists():
+        try:
+            from .config import load_site_config
+
+            base_url = load_site_config(site_root).site.base_url
+        except ConfigError:
+            base_url = "/"
     terms = [t.strip() for t in denylist.split(",") if t.strip()]
-    report = audit_site(dist_dir, denylist=terms)
+    report = audit_site(dist_dir, denylist=terms, base_url=base_url)
     for finding in report.findings:
         click.echo(
             f"[{finding.level.upper()}] ({finding.category}) {finding.path}: {finding.message}"

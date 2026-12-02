@@ -61,8 +61,12 @@ def build_serial(serial: SerialWork, ctx: BuildContext) -> None:
             ctx.report.skipped.append(rel_out)
             continue
 
-        rendered = ctx.markdown.render(ch.body_md)
-        author_note_html = ctx.markdown.render(ch.author_note).html if ch.author_note else ""
+        rendered = ctx.markdown.render(ch.body_md, source_path=ch.source_path)
+        author_note_html = (
+            ctx.markdown.render(ch.author_note, source_path=ch.source_path).html
+            if ch.author_note
+            else ""
+        )
         ctx.render_and_write(
             ch.url,
             "reader/serial_chapter.html",

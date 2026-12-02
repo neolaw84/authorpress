@@ -72,7 +72,7 @@ class DossierBuilder(BaseBuilder):
             used_ids[base_id] = cnt + 1
             sec_id = base_id if cnt == 0 else f"{base_id}-{cnt}"
 
-            rendered = ctx.markdown.render(body_md)
+            rendered = ctx.markdown.render(body_md, source_path=work.source_file)
             total_words += rendered.word_count
             has_mermaid = has_mermaid or rendered.has_mermaid
             rendered_sections.append(DossierSection(id=sec_id, title=title, html=rendered.html))

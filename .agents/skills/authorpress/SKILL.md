@@ -111,6 +111,7 @@ All blogs, mini-sites, and serial chapters share one unified `MarkdownEngine` (`
      Current Burn Rate: 5,000 tons/day.
      <<< accordion
      ```
+4. **Inter-Document Links**: Authors can link between blogs, mini-sites, and serial chapters using either relative source paths (`[See essay](../articles/2026-10-10-cold-chain-telemetry.md#section)`) or site-root-relative URLs (`/works/iron-archive/`). `MarkdownEngine` automatically resolves `.md` targets to compiled URLs (preserving `#fragment` anchors) and prefixes root-relative links/images with `site.base_url`.
 
 ## 5. Extending AuthorPress (Open/Closed Plugins)
 

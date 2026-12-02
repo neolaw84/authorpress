@@ -163,7 +163,11 @@ class SiteBuilder:
             site_root=root,
             dist_dir=dist,
             content=content,
-            markdown=MarkdownEngine(),
+            markdown=MarkdownEngine(
+                link_map=content.source_url_map,
+                site_root=root,
+                base_url=config.site.base_url,
+            ),
             jinja=create_jinja_env(config, root),
             planner=planner,
             report=report,

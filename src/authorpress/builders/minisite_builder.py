@@ -22,7 +22,7 @@ class StandardMiniSiteBuilder(BaseBuilder):
             ctx.report.skipped.append(rel_out)
             return
 
-        rendered = ctx.markdown.render(work.body_md)
+        rendered = ctx.markdown.render(work.body_md, source_path=work.source_file)
         ctx.render_and_write(
             work.url,
             "reader/minisite.html",

@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 from markdown_it import MarkdownIt
 from mdit_py_plugins.attrs import attrs_plugin
@@ -43,10 +45,26 @@ def slugify_heading(text: str) -> str:
     return slug or "section"
 
 
+_EXTERNAL_SCHEMES = ("http://", "https://", "//", "mailto:", "tel:", "javascript:", "data:")
+
+
 class MarkdownEngine:
     """Stateless-per-render unified Markdown compiler for blogs, mini-sites, and serials."""
 
-    def __init__(self, *, strict_accordions: bool = True, typographer: bool = True) -> None:
+    def __init__(
+        self,
+        *,
+        strict_accordions: bool = True,
+        typographer: bool = True,
+        link_map: dict[Path, str] | None = None,
+        site_root: Path | None = None,
+        base_url: str = "/",
+    ) -> None:
+        self._link_map: dict[Path, str] = {
+            p.resolve(): url for p, url in (link_map or {}).items()
+        }
+        self._site_root = site_root.resolve() if site_root else None
+        self._base_url = base_url or "/"
         self._md = (
             MarkdownIt("commonmark", {"typographer": typographer, "html": True, "linkify": False})
             .enable(["table", "strikethrough"])
@@ -56,6 +74,37 @@ class MarkdownEngine:
             .use(accordion_plugin, strict=strict_accordions)
         )
         self._install_rules()
+
+    def _rewrite_href(self, raw_href: str, source_path: Path | None) -> str:
+        href = raw_href.strip()
+        if not href or href.startswith("#") or href.startswith(_EXTERNAL_SCHEMES):
+            return raw_href
+
+        parsed = urlsplit(href)
+        path_part = parsed.path
+        suffix = ""
+        if parsed.query:
+            suffix += f"?{parsed.query}"
+        if parsed.fragment:
+            suffix += f"#{parsed.fragment}"
+
+        # 1. Resolve source-file links (.md or content directory) against link_map
+        if path_part and self._link_map:
+            candidate: Path | None = None
+            if not path_part.startswith("/") and source_path is not None:
+                candidate = (source_path.parent / path_part).resolve()
+            elif path_part.startswith("/") and self._site_root is not None:
+                candidate = (self._site_root / path_part.lstrip("/")).resolve()
+            if candidate is not None and candidate in self._link_map:
+                return self._link_map[candidate] + suffix
+
+        # 2. Prefix site-root-relative paths with non-root site.base_url
+        if path_part.startswith("/") and self._base_url != "/":
+            prefix = self._base_url.rstrip("/")
+            if not (path_part == prefix or path_part.startswith(prefix + "/")):
+                return f"{prefix}{path_part}{suffix}"
+
+        return raw_href
 
     def _install_rules(self) -> None:
         # 1. Custom fenced code block dispatcher (Pygments + code folding + mermaid + terminal)
@@ -113,9 +162,46 @@ class MarkdownEngine:
 
         self._md.add_render_rule("heading_open", _heading_open)
 
-    def render(self, markdown_text: str) -> RenderedDocument:
+        # 4. Inter-document .md link resolution & non-root base_url rewriting
+        default_link_open = self._md.renderer.rules.get("link_open")
+
+        def _link_open(
+            renderer: Any, tokens: Any, idx: int, options: Any, env: dict
+        ) -> str:
+            token = tokens[idx]
+            href = token.attrGet("href")
+            if isinstance(href, str):
+                rewritten = self._rewrite_href(href, env.get("source_path"))
+                if rewritten != href:
+                    token.attrSet("href", rewritten)
+            if default_link_open:
+                return default_link_open(tokens, idx, options, env)
+            return renderer.renderToken(tokens, idx, options, env)
+
+        self._md.add_render_rule("link_open", _link_open)
+
+        default_image = self._md.renderer.rules.get("image")
+
+        def _image_rule(
+            renderer: Any, tokens: Any, idx: int, options: Any, env: dict
+        ) -> str:
+            token = tokens[idx]
+            src = token.attrGet("src")
+            if isinstance(src, str):
+                rewritten = self._rewrite_href(src, env.get("source_path"))
+                if rewritten != src:
+                    token.attrSet("src", rewritten)
+            if default_image:
+                return default_image(tokens, idx, options, env)
+            return renderer.renderToken(tokens, idx, options, env)
+
+        self._md.add_render_rule("image", _image_rule)
+
+    def render(self, markdown_text: str, *, source_path: Path | None = None) -> RenderedDocument:
         """Render Markdown text into HTML + TOC + reading stats."""
         env: dict[str, Any] = {}
+        if source_path is not None:
+            env["source_path"] = source_path.resolve()
         html_out = self._md.render(markdown_text, env)
         words = len(re.findall(r"\b\w+\b", markdown_text))
         reading_minutes = max(1, round(words / 200)) if words else 1

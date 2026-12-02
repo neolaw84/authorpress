@@ -225,7 +225,7 @@ def build_hub(ctx: BuildContext) -> None:
     # Standalone pages
     for page in ctx.content.pages:
         src_hash = sha256_file(page.source_path)
-        rendered = ctx.markdown.render(page.body_md)
+        rendered = ctx.markdown.render(page.body_md, source_path=page.source_path)
         ctx.render_and_write(
             page.url,
             "hub/page.html",

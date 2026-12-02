@@ -67,7 +67,7 @@ def build_blog(blog: BlogWork, ctx: BuildContext) -> None:
             ctx.report.skipped.append(rel_out)
             continue
 
-        rendered = ctx.markdown.render(post.body_md)
+        rendered = ctx.markdown.render(post.body_md, source_path=post.source_path)
         ctx.render_and_write(
             post.url,
             "blog/post.html",

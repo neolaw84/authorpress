@@ -117,6 +117,7 @@ class SiteContent:
     catalogs: dict[str, list[CatalogItem]] = field(default_factory=dict)
     pages: list[StaticPage] = field(default_factory=list)
     media: list[MediaAsset] = field(default_factory=list)
+    source_url_map: dict[Path, str] = field(default_factory=dict)
 
 
 def _slugify(value: str) -> str:
@@ -357,5 +358,22 @@ def discover_site_content(
                 rel_sub = item.relative_to(serial.source_dir).as_posix()
                 rel_dest = f"{serial.url_prefix.lstrip('/')}{rel_sub}"
                 content.media.append(MediaAsset(source_path=item, rel_dest=rel_dest))
+
+    # Build source_path -> compiled URL index for inter-document Markdown links
+    for blog in content.blogs.values():
+        for post in blog.posts:
+            content.source_url_map[post.source_path.resolve()] = post.url
+    for ms in content.minisites.values():
+        content.source_url_map[ms.source_file.resolve()] = ms.url
+        content.source_url_map[ms.source_dir.resolve()] = ms.url
+    for serial in content.serials.values():
+        content.source_url_map[serial.source_dir.resolve()] = serial.url
+        serial_yaml = serial.source_dir / "serial.yaml"
+        if serial_yaml.exists():
+            content.source_url_map[serial_yaml.resolve()] = serial.url
+        for ch in serial.timeline:
+            content.source_url_map[ch.source_path.resolve()] = ch.url
+    for page in content.pages:
+        content.source_url_map[page.source_path.resolve()] = page.url
 
     return content

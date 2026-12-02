@@ -44,7 +44,9 @@ class AuditReport:
         return len(self.errors) == 0
 
 
-def _resolve_internal_target(dist_dir: Path, html_file: Path, raw_ref: str) -> Path | None:
+def _resolve_internal_target(
+    dist_dir: Path, html_file: Path, raw_ref: str, base_url: str = "/"
+) -> Path | None:
     ref = raw_ref.strip()
     if not ref or ref.startswith("#") or ref.startswith(_IGNORED_SCHEMES):
         return None
@@ -52,7 +54,11 @@ def _resolve_internal_target(dist_dir: Path, html_file: Path, raw_ref: str) -> P
     if not clean:
         return None
     if clean.startswith("/"):
-        return dist_dir / clean.lstrip("/")
+        base = base_url.strip("/")
+        rel = clean.lstrip("/")
+        if base and (rel == base or rel.startswith(base + "/")):
+            rel = rel[len(base) :].lstrip("/")
+        return dist_dir / rel
     return (html_file.parent / clean).resolve()
 
 
@@ -69,6 +75,7 @@ def audit_site(
     *,
     denylist: list[str] | None = None,
     check_inline_css: bool = True,
+    base_url: str = "/",
 ) -> AuditReport:
     """Run all OPSEC, EXIF, link integrity, and CSS separation checks on dist_dir."""
     report = AuditReport()
@@ -139,7 +146,7 @@ def audit_site(
                 val = node.get(attr)
                 if not isinstance(val, str):
                     continue
-                target = _resolve_internal_target(dist_dir, file_path, val)
+                target = _resolve_internal_target(dist_dir, file_path, val, base_url=base_url)
                 if target is None:
                     continue
                 if not _target_exists(target):

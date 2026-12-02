@@ -97,6 +97,7 @@ Every author site is configured declaratively in `site.yaml`—no template editi
 ### Syntax-Highlighted Code & Universal Accordions
 Blogs, mini-sites, and serial chapters all share the same Markdown engine:
 - **Language-Aware Code Formatting**: Fenced code blocks are syntax-highlighted at build time with Pygments (500+ languages + a custom `terminal`/`syslog` highlighter for logs and AI transcripts) and include a clean **Copy** button.
+- **Inter-Document Markdown Links**: Link across blogs, mini-sites, and serial chapters using relative `.md` paths (e.g., `[Related Essay](../articles/2026-10-10-cold-chain-telemetry.md#section)`) or root-relative URLs (`/works/the-iron-archive/`); AuthorPress rewrites `.md` targets to their compiled URLs automatically and validates every link during `authorpress audit`.
 - **Interactive Accordions** (compile to native, accessible HTML5 `<details>/<summary>`):
 
   **1. In Normal Markdown Prose** (nestable with `::::`, supports full Markdown & code inside):

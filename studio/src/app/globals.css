@@ -9,3 +9,398 @@ body {
   color: #e2e8f0;
   font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
+
+/* AuthorPress Scoped Live Preview Themes (Dark / Light / Sepia) */
+.ap-preview[data-preview-theme="dark"] {
+  --ap-bg: #0e131b;
+  --ap-surface: #151c27;
+  --ap-surface-elevated: #1d2635;
+  --ap-code-bg: #111722;
+  --ap-border: rgba(255, 255, 255, 0.11);
+  --ap-border-strong: rgba(255, 255, 255, 0.22);
+  --ap-text: #e2e8f0;
+  --ap-text-muted: #94a3b8;
+  --ap-text-faint: #64748b;
+  --ap-accent: #f5a65b;
+  --ap-accent-subtle: rgba(245, 166, 91, 0.14);
+  --ap-link: #7dd3fc;
+  --ap-syn-kw: #f5a65b;
+  --ap-syn-str: #86efac;
+  --ap-syn-com: #64748b;
+  --ap-syn-num: #7dd3fc;
+  --ap-syn-func: #c4b5fd;
+  --ap-syn-warn: #fbbf24;
+  --ap-syn-crit: #f87171;
+}
+
+.ap-preview[data-preview-theme="light"] {
+  --ap-bg: #f8fafc;
+  --ap-surface: #ffffff;
+  --ap-surface-elevated: #f1f5f9;
+  --ap-code-bg: #f1f5f9;
+  --ap-border: rgba(15, 23, 42, 0.12);
+  --ap-border-strong: rgba(15, 23, 42, 0.24);
+  --ap-text: #1e293b;
+  --ap-text-muted: #475569;
+  --ap-text-faint: #64748b;
+  --ap-accent: #b86824;
+  --ap-accent-subtle: rgba(184, 104, 36, 0.11);
+  --ap-link: #0369a1;
+  --ap-syn-kw: #9a3412;
+  --ap-syn-str: #15803d;
+  --ap-syn-com: #64748b;
+  --ap-syn-num: #0369a1;
+  --ap-syn-func: #6d28d9;
+  --ap-syn-warn: #b45309;
+  --ap-syn-crit: #b91c1c;
+}
+
+.ap-preview[data-preview-theme="sepia"] {
+  --ap-bg: #f6f1e6;
+  --ap-surface: #efe8d8;
+  --ap-surface-elevated: #e5dcc8;
+  --ap-code-bg: #eae2d0;
+  --ap-border: rgba(60, 44, 24, 0.14);
+  --ap-border-strong: rgba(60, 44, 24, 0.26);
+  --ap-text: #2a2118;
+  --ap-text-muted: #5c4d3c;
+  --ap-text-faint: #84735e;
+  --ap-accent: #9c4a1a;
+  --ap-accent-subtle: rgba(156, 74, 26, 0.12);
+  --ap-link: #1f6b84;
+  --ap-syn-kw: #9c4a1a;
+  --ap-syn-str: #166534;
+  --ap-syn-com: #786a58;
+  --ap-syn-num: #1f6b84;
+  --ap-syn-func: #6b21a8;
+  --ap-syn-warn: #b45309;
+  --ap-syn-crit: #9f1239;
+}
+
+.ap-preview {
+  background: var(--ap-bg);
+  color: var(--ap-text);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.ap-preview .ap-prose {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.02rem;
+  line-height: 1.8;
+}
+
+.ap-preview .ap-prose h1,
+.ap-preview .ap-prose h2,
+.ap-preview .ap-prose h3,
+.ap-preview .ap-prose h4 {
+  font-family: Inter, system-ui, sans-serif;
+  font-weight: 700;
+  line-height: 1.3;
+  margin-top: 1.65rem;
+  margin-bottom: 0.75rem;
+}
+
+.ap-preview .ap-prose h1 {
+  font-size: 1.6rem;
+  margin-top: 0;
+}
+
+.ap-preview .ap-prose h2 {
+  font-size: 1.28rem;
+  border-bottom: 1px solid var(--ap-border);
+  padding-bottom: 0.35rem;
+}
+
+.ap-preview .ap-prose h3 {
+  font-size: 1.08rem;
+}
+
+.ap-preview .ap-prose p,
+.ap-preview .ap-prose ul,
+.ap-preview .ap-prose ol,
+.ap-preview .ap-prose blockquote,
+.ap-preview .ap-prose table {
+  margin-bottom: 1.1rem;
+}
+
+.ap-preview .ap-prose ul {
+  list-style: disc;
+  padding-left: 1.5rem;
+}
+
+.ap-preview .ap-prose ol {
+  list-style: decimal;
+  padding-left: 1.5rem;
+}
+
+.ap-preview .ap-prose a {
+  color: var(--ap-link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.ap-preview .ap-prose blockquote {
+  border-left: 3px solid var(--ap-accent);
+  background: var(--ap-accent-subtle);
+  padding: 0.5rem 1rem;
+  border-radius: 0 6px 6px 0;
+  color: var(--ap-text-muted);
+}
+
+.ap-preview .ap-prose code {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 0.86em;
+  background: var(--ap-surface-elevated);
+  padding: 0.12em 0.35em;
+  border-radius: 4px;
+}
+
+.ap-preview .ap-prose pre code {
+  background: transparent;
+  padding: 0;
+}
+
+.ap-preview .ap-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.ap-preview .ap-prose th,
+.ap-preview .ap-prose td {
+  border: 1px solid var(--ap-border);
+  padding: 0.45rem 0.65rem;
+  text-align: left;
+}
+
+.ap-preview .ap-prose th {
+  background: var(--ap-surface-elevated);
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.ap-preview .ap-scene-break {
+  border: 0;
+  text-align: center;
+  margin: 1.75rem 0;
+  color: var(--ap-accent);
+}
+
+.ap-preview .ap-scene-break::after {
+  content: "\25C7 \2022 \25C7";
+  letter-spacing: 0.5em;
+}
+
+/* Prose & Code Accordions */
+.ap-preview .ap-accordion {
+  margin: 1.15rem 0;
+  border: 1px solid var(--ap-border-strong);
+  border-radius: 10px;
+  background: var(--ap-surface);
+  overflow: hidden;
+}
+
+.ap-preview .ap-accordion--thought {
+  border-left: 3px solid var(--ap-accent);
+}
+
+.ap-preview .ap-accordion--spoiler {
+  border-left: 3px solid var(--ap-link);
+}
+
+.ap-preview .ap-accordion__summary {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 0.9rem;
+  cursor: pointer;
+  list-style: none;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: var(--ap-surface-elevated);
+}
+
+.ap-preview .ap-accordion__summary::-webkit-details-marker {
+  display: none;
+}
+
+.ap-preview .ap-accordion__title {
+  flex: 1;
+}
+
+.ap-preview .ap-accordion__badge {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  background: var(--ap-accent-subtle);
+  color: var(--ap-accent);
+}
+
+.ap-preview .ap-accordion__indicator::before {
+  content: "▸";
+  display: inline-block;
+  color: var(--ap-text-muted);
+  transition: transform 0.15s ease;
+}
+
+.ap-preview .ap-accordion[open] > .ap-accordion__summary .ap-accordion__indicator::before {
+  transform: rotate(90deg);
+}
+
+.ap-preview .ap-accordion__body {
+  padding: 0.85rem 1rem;
+  border-top: 1px solid var(--ap-border);
+}
+
+.ap-preview .ap-accordion__body > :last-child {
+  margin-bottom: 0;
+}
+
+/* Code Blocks & In-Code Folding */
+.ap-preview .ap-codeblock {
+  margin: 1.15rem 0;
+  border: 1px solid var(--ap-border-strong);
+  border-radius: 10px;
+  background: var(--ap-code-bg);
+  overflow: hidden;
+  font-family: "JetBrains Mono", Consolas, monospace;
+}
+
+.ap-preview .ap-codeblock__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.4rem 0.75rem;
+  background: var(--ap-surface-elevated);
+  border-bottom: 1px solid var(--ap-border);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 0.75rem;
+}
+
+.ap-preview .ap-codeblock__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ap-preview .ap-codeblock__lang {
+  text-transform: uppercase;
+  font-weight: 700;
+  font-size: 0.68rem;
+  color: var(--ap-accent);
+}
+
+.ap-preview .ap-codeblock__title {
+  color: var(--ap-text-muted);
+  font-family: "JetBrains Mono", Consolas, monospace;
+}
+
+.ap-preview .ap-copy-btn {
+  padding: 0.15rem 0.55rem;
+  border-radius: 5px;
+  border: 1px solid var(--ap-border-strong);
+  background: var(--ap-surface);
+  color: var(--ap-text);
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+
+.ap-preview .ap-codeblock__pre {
+  margin: 0;
+  padding: 0.75rem 0;
+  overflow-x: auto;
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.ap-preview .ap-code-line {
+  display: flex;
+  padding: 0 0.85rem;
+  white-space: pre;
+}
+
+.ap-preview .ap-code-line.is-highlighted {
+  background: var(--ap-accent-subtle);
+}
+
+.ap-preview .ap-code-lineno {
+  min-width: 2.2rem;
+  padding-right: 0.75rem;
+  color: var(--ap-text-faint);
+  user-select: none;
+  text-align: right;
+}
+
+.ap-preview .ap-code-fold {
+  margin: 0.15rem 0.5rem;
+  border: 1px dashed var(--ap-border-strong);
+  border-radius: 6px;
+  background: var(--ap-surface);
+}
+
+.ap-preview .ap-code-fold__summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.65rem;
+  cursor: pointer;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 0.74rem;
+  color: var(--ap-accent);
+}
+
+.ap-preview .ap-code-fold__meta {
+  margin-left: auto;
+  font-size: 0.68rem;
+  color: var(--ap-text-faint);
+}
+
+.ap-preview .ap-code-fold__lines {
+  padding: 0.35rem 0;
+  border-top: 1px solid var(--ap-border);
+}
+
+/* Syntax Token Classes */
+.ap-preview .tok-kw {
+  color: var(--ap-syn-kw);
+  font-weight: 600;
+}
+.ap-preview .tok-str {
+  color: var(--ap-syn-str);
+}
+.ap-preview .tok-com {
+  color: var(--ap-syn-com);
+  font-style: italic;
+}
+.ap-preview .tok-num {
+  color: var(--ap-syn-num);
+}
+.ap-preview .tok-func {
+  color: var(--ap-syn-func);
+}
+.ap-preview .tok-warn {
+  color: var(--ap-syn-warn);
+  font-weight: 700;
+}
+.ap-preview .tok-crit {
+  color: var(--ap-syn-crit);
+  font-weight: 700;
+}
+
+.ap-preview .ap-mermaid {
+  margin: 1.15rem 0;
+  padding: 1rem;
+  border: 1px solid var(--ap-border);
+  border-radius: 10px;
+  background: var(--ap-surface);
+  overflow-x: auto;
+}
+
+.ap-preview .ap-mermaid svg {
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+}

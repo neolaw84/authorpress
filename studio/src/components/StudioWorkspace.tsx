@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import cssContract from "@/schemas/css-contract.json";
 import { FileTree } from "@/components/FileTree";
+import { MarkdownEditor } from "@/components/MarkdownEditor";
 import {
   computeFileChanges,
   getBaselineFiles,
@@ -483,6 +484,17 @@ export function StudioWorkspace({
                     Client-side EXIF stripping arrives on Day 4.
                   </p>
                 </div>
+              ) : selectedPath.toLowerCase().endsWith(".md") ? (
+                <MarkdownEditor
+                  path={selectedPath}
+                  content={activeContent}
+                  files={files}
+                  isDirty={changeSet.has(selectedPath)}
+                  isLight={isLight}
+                  onChange={handleEditContent}
+                  onRevert={() => handleRevertFile(selectedPath)}
+                  onSelectFile={handleSelectFile}
+                />
               ) : (
                 <textarea
                   value={activeContent}

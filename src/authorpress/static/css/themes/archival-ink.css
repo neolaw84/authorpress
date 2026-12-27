@@ -1,0 +1,96 @@
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --ap-bg: #f6f4ee;
+  --ap-surface: #ffffff;
+  --ap-surface-elevated: #ece7dd;
+  --ap-code-bg: #ece7dd;
+  --ap-border: rgba(20, 24, 30, 0.1);
+  --ap-border-strong: rgba(20, 24, 30, 0.22);
+  --ap-text: #1c2026;
+  --ap-text-muted: #4b5563;
+  --ap-text-faint: #6b7280;
+  --ap-accent: #8f3d1e;
+  --ap-accent-hover: #722e14;
+  --ap-accent-subtle: rgba(143, 61, 30, 0.1);
+  --ap-accent-contrast: #ffffff;
+  --ap-link: #1d5b79;
+  --ap-link-hover: #144359;
+  --ap-warn: #92400e;
+  --ap-danger: #991b1b;
+  --ap-ok: #166534;
+
+  --ap-syn-keyword: #8f3d1e;
+  --ap-syn-string: #166534;
+  --ap-syn-comment: #6b7280;
+  --ap-syn-number: #1d5b79;
+  --ap-syn-func: #5b21b6;
+  --ap-syn-type: #854d0e;
+  --ap-syn-op: #4b5563;
+  --ap-syn-log-warn: #92400e;
+  --ap-syn-log-crit: #991b1b;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --ap-bg: #121316;
+  --ap-surface: #1a1c20;
+  --ap-surface-elevated: #23262c;
+  --ap-code-bg: #16181c;
+  --ap-border: rgba(255, 255, 255, 0.1);
+  --ap-border-strong: rgba(255, 255, 255, 0.2);
+  --ap-text: #e5e7eb;
+  --ap-text-muted: #9ca3af;
+  --ap-text-faint: #6b7280;
+  --ap-accent: #e09165;
+  --ap-accent-hover: #eba67f;
+  --ap-accent-subtle: rgba(224, 145, 101, 0.14);
+  --ap-accent-contrast: #121316;
+  --ap-link: #7dd3fc;
+  --ap-link-hover: #bae6fd;
+  --ap-warn: #f59e0b;
+  --ap-danger: #f87171;
+  --ap-ok: #86efac;
+
+  --ap-syn-keyword: #e09165;
+  --ap-syn-string: #86efac;
+  --ap-syn-comment: #6b7280;
+  --ap-syn-number: #7dd3fc;
+  --ap-syn-func: #c4b5fd;
+  --ap-syn-type: #fde047;
+  --ap-syn-op: #9ca3af;
+  --ap-syn-log-warn: #fbbf24;
+  --ap-syn-log-crit: #f87171;
+}
+
+[data-theme="sepia"] {
+  color-scheme: light;
+  --ap-bg: #f3ead8;
+  --ap-surface: #fbf6ec;
+  --ap-surface-elevated: #e8dec8;
+  --ap-code-bg: #eadfc9;
+  --ap-border: rgba(45, 34, 20, 0.12);
+  --ap-border-strong: rgba(45, 34, 20, 0.24);
+  --ap-text: #271e15;
+  --ap-text-muted: #584838;
+  --ap-text-faint: #7d6b57;
+  --ap-accent: #8f3d1e;
+  --ap-accent-hover: #6d2c14;
+  --ap-accent-subtle: rgba(143, 61, 30, 0.12);
+  --ap-accent-contrast: #fbf6ec;
+  --ap-link: #1d5b79;
+  --ap-link-hover: #134057;
+  --ap-warn: #92400e;
+  --ap-danger: #991b1b;
+  --ap-ok: #166534;
+
+  --ap-syn-keyword: #8f3d1e;
+  --ap-syn-string: #166534;
+  --ap-syn-comment: #7d6b57;
+  --ap-syn-number: #1d5b79;
+  --ap-syn-func: #5b21b6;
+  --ap-syn-type: #854d0e;
+  --ap-syn-op: #584838;
+  --ap-syn-log-warn: #92400e;
+  --ap-syn-log-crit: #991b1b;
+}

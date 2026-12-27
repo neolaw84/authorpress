@@ -1,0 +1,109 @@
+site:
+  title: "K. V. Meridian — Essays & Speculative Fiction"
+  domain: "https://kvmeridian.org"
+  language: "en"
+  timezone: "UTC"
+  storage_prefix: "kvm_"
+
+author:
+  name: "K. V. Meridian"
+  tagline: "Systems Essays & Serialized Fiction"
+  bio: "Writing under a pen name about resilient infrastructure and speculative worlds."
+  copyright: "2026 K. V. Meridian"
+
+opsec:
+  strip_exif: true
+  emit_generator_meta: false
+
+integrations:
+  mermaid_mode: "cdn"
+
+theme:
+  preset: "slate-amber"
+  default_mode: "dark"
+
+navigation:
+  layout: "hybrid"
+  topbar:
+    - label: "Home"
+      url: "/"
+    - label: "Articles"
+      collection: "articles"
+    - label: "Short Stories"
+      collection: "short-stories"
+    - label: "Serial"
+      collection: "ashes-of-meridian"
+    - label: "Mini-Sites"
+      children:
+        - label: "The Iron Archive"
+          collection: "the-iron-archive"
+        - label: "Incident Dossier"
+          collection: "incident-dossier"
+  sidebar:
+    show_on: ["home", "blog", "archive"]
+    sections:
+      - heading: "Writing"
+        items:
+          - collection: "articles"
+          - collection: "short-stories"
+      - heading: "Long-Form & Serials"
+        items:
+          - collection: "ashes-of-meridian"
+            show_serial_anchors: true
+          - collection: "the-iron-archive"
+          - collection: "incident-dossier"
+
+collections:
+  - id: "articles"
+    type: "blog"
+    title: "Technical Articles"
+    description: "Engineering essays and systems dissections."
+    source_dir: "content/articles"
+    url_prefix: "/articles/"
+    rss: true
+  - id: "short-stories"
+    type: "blog"
+    title: "Short Stories"
+    description: "Standalone fiction dispatches."
+    source_dir: "content/short-stories"
+    url_prefix: "/stories/"
+    rss: true
+  - id: "ashes-of-meridian"
+    type: "serial"
+    title: "Ashes of Meridian"
+    subtitle: "A twice-weekly serialized hard sci-fi chronicle"
+    source_dir: "content/serials/ashes-of-meridian"
+    url_prefix: "/works/ashes-of-meridian/"
+    status: "ongoing"
+    schedule: "Tuesdays & Fridays"
+    rss: true
+  - id: "the-iron-archive"
+    type: "minisite"
+    title: "The Iron Archive"
+    source_dir: "content/works/the-iron-archive"
+    url_prefix: "/works/the-iron-archive/"
+    builder: "standard"
+  - id: "incident-dossier"
+    type: "minisite"
+    title: "Incident Dossier"
+    source_dir: "content/works/incident-dossier"
+    url_prefix: "/works/incident-dossier/"
+    builder: "dossier"
+
+homepage:
+  sections:
+    - type: "hero"
+      headline: "Stories and essays from the edge of the grid."
+      lead: "Published independently across two blogs, standalone mini-sites, and a serialized novel."
+    - type: "serial_spotlight"
+      collection: "ashes-of-meridian"
+    - type: "works_grid"
+      title: "Standalone Mini-Sites"
+      collections: ["the-iron-archive", "incident-dossier"]
+    - type: "recent_posts"
+      collection: "articles"
+      limit: 4
+    - type: "recent_posts"
+      collection: "short-stories"
+      limit: 4
+    - type: "about"

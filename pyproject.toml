@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=69.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "authorpress"
+version = "0.1.0"
+description = "Multi-author static publishing engine with blogs, mini-sites, serialized fiction, universal accordions, and delta builds."
+readme = "README.md"
+requires-python = ">=3.13"
+license = { text = "Apache-2.0" }
+dependencies = [
+    "markdown-it-py>=3.0",
+    "mdit-py-plugins>=0.4",
+    "Pygments>=2.18",
+    "Jinja2>=3.1",
+    "PyYAML>=6.0",
+    "pydantic>=2.7",
+    "Pillow>=10.4",
+    "click>=8.1",
+    "watchfiles>=0.24",
+    "tzdata>=2024.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "beautifulsoup4>=4.12",
+    "ruff>=0.6",
+]
+
+[project.scripts]
+authorpress = "authorpress.cli:cli"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+authorpress = [
+    "templates/**/*.html",
+    "templates/**/*.xml",
+    "templates/**/*.txt",
+    "static/**/*",
+    "workflows/*.yml",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.coverage.run]
+source = ["authorpress"]
+branch = false
+
+[tool.coverage.report]
+show_missing = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]

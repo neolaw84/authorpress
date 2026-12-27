@@ -1,0 +1,15 @@
+<footer class="ap-footer">
+  <div class="ap-container ap-footer-inner">
+    <div>
+      <strong>{{ config.author.name }}</strong>
+      {% if config.author.copyright %} &middot; {{ config.author.copyright }}{% endif %}
+    </div>
+    {% if config.author.social %}
+    <div class="ap-tags">
+      {% for s in config.author.social %}
+      <a href="{{ s.url }}" target="_blank" rel="noopener noreferrer" class="ap-tag">{{ s.label }}</a>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</footer>

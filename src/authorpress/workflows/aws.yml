@@ -1,0 +1,23 @@
+name: Publish Author Site (AWS S3 + CloudFront OIDC)
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  # schedule:
+  #   - cron: "0 12 * * 2,5"
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    uses: neolaw84/authorpress/.github/workflows/deploy-aws.yml@main
+    with:
+      aws_region: "us-east-1"
+      s3_bucket: "my-author-site-bucket"
+      cloudfront_distribution_id: ""
+    secrets: inherit

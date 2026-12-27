@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block progress_bar %}<div id="ap-progress-bar" class="ap-progress-bar"></div>{% endblock %}
+{% block content %}
+<article class="ap-section">
+  <div class="ap-container ap-reader-article">
+    <div class="ap-card-meta">
+      <a href="{{ blog.url }}">&larr; {{ blog.title }}</a>
+    </div>
+    <header class="ap-reader-header">
+      <div class="ap-tags">
+        <span class="ap-tag">{{ post.type }}</span>
+        {% for tag in post.tags %}
+        <a href="{{ blog.url }}tag/{{ tag | slugify }}/" class="ap-tag">{{ tag }}</a>
+        {% endfor %}
+      </div>
+      <h1>{{ post.title }}</h1>
+      {% if post.subtitle %}<p class="ap-card-meta">{{ post.subtitle }}</p>{% endif %}
+      <div class="ap-reader-meta">
+        <span>By {{ post.author }}</span>
+        <time datetime="{{ post.date.isoformat() }}">{{ post.date.strftime('%B %d, %Y') }}</time>
+        <span>{{ rendered.reading_minutes }} min read</span>
+        <span>{{ rendered.word_count }} words</span>
+      </div>
+    </header>
+
+    {% if post.image %}
+    <figure class="ap-card-cover">
+      <img src="{{ rel_url(post.image) }}" alt="{{ post.image_alt or post.title }}">
+      {% if post.image_caption %}<figcaption class="ap-card-meta">{{ post.image_caption }}</figcaption>{% endif %}
+    </figure>
+    {% endif %}
+
+    <div class="ap-prose">
+      {{ rendered.html | safe }}
+    </div>
+
+    <nav class="ap-chapter-nav" aria-label="Post pagination">
+      {% if post.prev_post %}
+      <a href="{{ post.prev_post.url }}" class="ap-btn ap-btn-sm">&larr; {{ post.prev_post.title }}</a>
+      {% else %}
+      <span></span>
+      {% endif %}
+      {% if post.next_post %}
+      <a href="{{ post.next_post.url }}" class="ap-btn ap-btn-sm">{{ post.next_post.title }} &rarr;</a>
+      {% endif %}
+    </nav>
+  </div>
+</article>
+{% endblock %}

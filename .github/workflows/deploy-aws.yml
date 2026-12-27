@@ -1,0 +1,79 @@
+name: Reusable Deploy to AWS S3 + CloudFront (Secretless OIDC)
+
+on:
+  workflow_call:
+    inputs:
+      authorpress_ref:
+        description: "Git ref or tag of authorpress engine"
+        type: string
+        default: "main"
+      aws_region:
+        type: string
+        default: "us-east-1"
+      s3_bucket:
+        type: string
+        required: true
+      cloudfront_distribution_id:
+        type: string
+        default: ""
+    secrets:
+      AWS_ROLE_TO_ASSUME:
+        required: true
+      AUTHORPRESS_DENYLIST:
+        required: false
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout author content repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install AuthorPress
+        run: pip install "git+https://github.com/neolaw84/authorpress.git@${{ inputs.authorpress_ref }}"
+
+      - name: Restore delta build cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .authorpress-cache
+            dist
+          key: ap-aws-${{ github.ref_name }}-${{ github.sha }}
+          restore-keys: |
+            ap-aws-${{ github.ref_name }}-
+
+      - name: Build site incrementally
+        run: authorpress build --emit-changed-urls changed.json
+
+      - name: Run OPSEC & integrity audit
+        env:
+          AUTHORPRESS_DENYLIST: ${{ secrets.AUTHORPRESS_DENYLIST }}
+        run: authorpress audit
+
+      - name: Authenticate via AWS OIDC (secretless)
+        if: github.event_name != 'pull_request'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
+          aws-region: ${{ inputs.aws_region }}
+
+      - name: Sync dist/ to S3 without overwriting unchanged media
+        if: github.event_name != 'pull_request'
+        run: aws s3 sync dist/ "s3://${{ inputs.s3_bucket }}" --delete --size-only
+
+      - name: Surgical CloudFront invalidation for changed files only
+        if: github.event_name != 'pull_request' && inputs.cloudfront_distribution_id != ''
+        run: |
+          PATHS=$(python3 -c "import json; d=json.load(open('changed.json')); p=['/'+x for x in d['added']+d['modified']+d['deleted']]; print(' '.join(p[:50]))")
+          if [ -n "$PATHS" ]; then
+            aws cloudfront create-invalidation --distribution-id "${{ inputs.cloudfront_distribution_id }}" --paths $PATHS
+          fi

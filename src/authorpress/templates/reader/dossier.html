@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block progress_bar %}<div id="ap-progress-bar" class="ap-progress-bar"></div>{% endblock %}
+{% block content %}
+<div class="ap-reader-shell">
+  <aside id="ap-reader-toc" class="ap-reader-toc" aria-label="Dossier Document Index">
+    <div class="ap-reader-controls">
+      <button id="ap-font-toggle" class="ap-btn ap-btn-sm" type="button">Serif/Sans</button>
+      <button id="ap-font-dec" class="ap-btn ap-btn-sm" type="button" aria-label="Decrease font size">A-</button>
+      <button id="ap-font-inc" class="ap-btn ap-btn-sm" type="button" aria-label="Increase font size">A+</button>
+    </div>
+    <h2 class="ap-sidebar-heading">Dossier Documents</h2>
+    <ul class="ap-toc-list">
+      {% for sec in dossier_sections %}
+      <li class="ap-toc-item"><a href="#{{ sec.id }}">{{ sec.title }}</a></li>
+      {% endfor %}
+    </ul>
+  </aside>
+
+  <div class="ap-reader-main">
+    <article class="ap-reader-article">
+      <div class="ap-dossier-banner">
+        <div class="ap-dossier-banner__top">
+          {% if work.meta.stamp %}<span class="ap-dossier-stamp">{{ work.meta.stamp }}</span>{% endif %}
+          {% if work.meta.dossier_ref %}<span class="ap-dossier-ref">{{ work.meta.dossier_ref }}</span>{% endif %}
+        </div>
+        <h1>{{ work.title }}</h1>
+        {% if work.subtitle %}<p class="ap-card-meta">{{ work.subtitle }}</p>{% endif %}
+        <div class="ap-reader-meta">
+          <span>{{ dossier_sections | length }} documents</span>
+          <span>{{ reading_minutes }} min read</span>
+          <span>{{ "{:,}".format(word_count) }} words</span>
+          {% if work.meta.dossier_footer %}<span>{{ work.meta.dossier_footer }}</span>{% endif %}
+        </div>
+      </div>
+
+      {% for sec in dossier_sections %}
+      <section id="{{ sec.id }}" class="ap-dossier-section">
+        <header class="ap-dossier-section__header">
+          <div class="ap-dossier-section__index">Document {{ "%02d" | format(loop.index0) }}</div>
+          <h2>{{ sec.title }}</h2>
+        </header>
+        <div class="ap-prose">
+          {{ sec.html | safe }}
+        </div>
+      </section>
+      {% endfor %}
+    </article>
+  </div>
+</div>
+{% endblock %}

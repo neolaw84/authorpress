@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block progress_bar %}<div id="ap-progress-bar" class="ap-progress-bar"></div>{% endblock %}
+{% block content %}
+<div class="ap-reader-shell">
+  <aside id="ap-reader-toc" class="ap-reader-toc" aria-label="Table of Contents">
+    <div class="ap-reader-controls">
+      <button id="ap-font-toggle" class="ap-btn ap-btn-sm" type="button">Serif/Sans</button>
+      <button id="ap-font-dec" class="ap-btn ap-btn-sm" type="button" aria-label="Decrease font size">A-</button>
+      <button id="ap-font-inc" class="ap-btn ap-btn-sm" type="button" aria-label="Increase font size">A+</button>
+    </div>
+    <h2 class="ap-sidebar-heading">Contents</h2>
+    <ul class="ap-toc-list">
+      {% for item in rendered.toc %}
+      <li class="ap-toc-item level-{{ item.level }}"><a href="#{{ item.id }}">{{ item.text }}</a></li>
+      {% else %}
+      <li class="ap-toc-item"><a href="#reader-body">Beginning</a></li>
+      {% endfor %}
+    </ul>
+  </aside>
+
+  <div class="ap-reader-main">
+    <article id="reader-body" class="ap-reader-article">
+      <header class="ap-reader-header">
+        <span class="ap-hero-badge">{{ work.badge }}</span>
+        <h1>{{ work.title }}</h1>
+        {% if work.subtitle %}<p class="ap-card-meta">{{ work.subtitle }}</p>{% endif %}
+        <div class="ap-reader-meta">
+          <span>{{ rendered.reading_minutes }} min read</span>
+          <span>{{ "{:,}".format(rendered.word_count) }} words</span>
+          {% if work.meta.date %}<span>{{ work.meta.date }}</span>{% endif %}
+        </div>
+      </header>
+      <div class="ap-prose">
+        {{ rendered.html | safe }}
+      </div>
+    </article>
+  </div>
+</div>
+{% endblock %}

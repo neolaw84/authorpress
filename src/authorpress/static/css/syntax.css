@@ -1,0 +1,81 @@
+/* Pygments Syntax Token Mapping via Theme Custom Properties */
+.highlight .k,
+.highlight .kc,
+.highlight .kd,
+.highlight .kn,
+.highlight .kp,
+.highlight .kr,
+.highlight .kt {
+  color: var(--ap-syn-keyword);
+  font-weight: 600;
+}
+
+.highlight .s,
+.highlight .sa,
+.highlight .sb,
+.highlight .sc,
+.highlight .sd,
+.highlight .s2,
+.highlight .se,
+.highlight .sh,
+.highlight .si,
+.highlight .sx,
+.highlight .sr,
+.highlight .s1,
+.highlight .ss {
+  color: var(--ap-syn-string);
+}
+
+.highlight .c,
+.highlight .ch,
+.highlight .cm,
+.highlight .cp,
+.highlight .cpf,
+.highlight .c1 {
+  color: var(--ap-syn-comment);
+  font-style: italic;
+}
+
+.highlight .cs {
+  color: var(--ap-syn-number);
+}
+
+.highlight .m,
+.highlight .mb,
+.highlight .mf,
+.highlight .mh,
+.highlight .mi,
+.highlight .il,
+.highlight .mo {
+  color: var(--ap-syn-number);
+}
+
+.highlight .nf,
+.highlight .fm,
+.highlight .nd {
+  color: var(--ap-syn-func);
+}
+
+.highlight .nc,
+.highlight .nn,
+.highlight .nt {
+  color: var(--ap-syn-type);
+  font-weight: 600;
+}
+
+.highlight .o,
+.highlight .ow,
+.highlight .p {
+  color: var(--ap-syn-op);
+}
+
+.highlight .gd {
+  color: var(--ap-syn-log-warn);
+  font-weight: 700;
+}
+
+.highlight .gr,
+.highlight .err {
+  color: var(--ap-syn-log-crit);
+  font-weight: 700;
+}

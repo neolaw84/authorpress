@@ -1,0 +1,50 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% if page_title %}{{ page_title }} — {{ config.site.title }}{% else %}{{ config.site.title }}{% endif %}</title>
+<meta name="description" content="{{ page_description | default(config.site.description or config.author.tagline) }}">
+<meta name="author" content="{{ config.author.name }}">
+{% if config.opsec.emit_generator_meta %}
+<meta name="generator" content="AuthorPress">
+{% endif %}
+
+<meta property="og:title" content="{{ page_title | default(config.site.title) }}">
+<meta property="og:description" content="{{ page_description | default(config.site.description or config.author.tagline) }}">
+<meta property="og:type" content="{{ og_type | default('website') }}">
+<meta property="og:url" content="{{ canonical_url }}">
+{% if og_image %}
+<meta property="og:image" content="{{ og_image }}">
+{% endif %}
+
+<link rel="stylesheet" href="{{ asset_url('css/authorpress.css') }}">
+<link rel="stylesheet" href="{{ asset_url('css/themes/' + config.theme.preset + '.css') }}">
+{% for css_path in config.theme.custom_css %}
+<link rel="stylesheet" href="{{ rel_url(css_path) }}">
+{% endfor %}
+{% for extra_css in extra_stylesheets | default([]) %}
+<link rel="stylesheet" href="{{ asset_url(extra_css) }}">
+{% endfor %}
+
+{% if config.integrations.google_fonts_url %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="{{ config.integrations.google_fonts_url }}">
+{% endif %}
+
+{% if config.integrations.adsense_client_id %}
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ config.integrations.adsense_client_id }}" crossorigin="anonymous"></script>
+{% endif %}
+
+{% for script_src in config.integrations.head_scripts %}
+<script defer src="{{ script_src }}"></script>
+{% endfor %}
+
+<script>
+  (function() {
+    try {
+      var root = document.documentElement;
+      var prefix = root.getAttribute("data-storage-prefix") || "ap_";
+      var saved = localStorage.getItem(prefix + "theme");
+      if (saved) root.setAttribute("data-theme", saved);
+    } catch (e) {}
+  })();
+</script>

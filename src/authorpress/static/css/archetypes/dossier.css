@@ -1,0 +1,58 @@
+@layer custom {
+  .ap-dossier-banner {
+    background: var(--ap-surface-elevated);
+    border: 1px solid var(--ap-border-strong);
+    border-left: 4px solid var(--ap-accent);
+    border-radius: var(--ap-radius-md);
+    padding: 1.25rem;
+    margin-bottom: 1.75rem;
+    font-family: var(--ap-font-mono);
+    font-size: 0.85rem;
+  }
+
+  .ap-dossier-banner__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .ap-dossier-stamp {
+    display: inline-block;
+    padding: 0.18rem 0.55rem;
+    border: 1.5px solid var(--ap-danger);
+    color: var(--ap-danger);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    border-radius: 4px;
+  }
+
+  .ap-dossier-ref {
+    color: var(--ap-accent);
+    font-weight: 600;
+  }
+
+  .ap-dossier-section {
+    border: 1px solid var(--ap-border);
+    border-radius: var(--ap-radius-md);
+    background: var(--ap-surface);
+    padding: 1.5rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .ap-dossier-section__header {
+    border-bottom: 1px dashed var(--ap-border-strong);
+    padding-bottom: 0.75rem;
+    margin-bottom: 1.15rem;
+  }
+
+  .ap-dossier-section__index {
+    font-family: var(--ap-font-mono);
+    font-size: 0.76rem;
+    color: var(--ap-accent);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+}

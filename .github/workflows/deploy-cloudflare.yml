@@ -1,0 +1,82 @@
+name: Reusable Deploy to Cloudflare (Pages / R2)
+
+on:
+  workflow_call:
+    inputs:
+      authorpress_ref:
+        description: "Git ref or tag of authorpress engine"
+        type: string
+        default: "main"
+      deploy_target:
+        description: "Cloudflare target: pages or r2"
+        type: string
+        default: "pages"
+      project_or_bucket:
+        description: "Cloudflare Pages project name or R2 bucket name"
+        type: string
+        required: true
+      include_future:
+        description: "Include future-dated serial chapters"
+        type: boolean
+        default: false
+    secrets:
+      CLOUDFLARE_API_TOKEN:
+        required: true
+      CLOUDFLARE_ACCOUNT_ID:
+        required: true
+      AUTHORPRESS_DENYLIST:
+        required: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout author content repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install AuthorPress
+        run: pip install "git+https://github.com/neolaw84/authorpress.git@${{ inputs.authorpress_ref }}"
+
+      - name: Restore delta build cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .authorpress-cache
+            dist
+          key: ap-cf-${{ github.ref_name }}-${{ github.sha }}
+          restore-keys: |
+            ap-cf-${{ github.ref_name }}-
+
+      - name: Build site incrementally
+        run: |
+          authorpress build --emit-changed-urls changed.json ${{ inputs.include_future && '--include-future' || '' }}
+
+      - name: Run OPSEC & integrity audit
+        env:
+          AUTHORPRESS_DENYLIST: ${{ secrets.AUTHORPRESS_DENYLIST }}
+        run: authorpress audit
+
+      - name: Deploy to Cloudflare Pages
+        if: github.event_name != 'pull_request' && inputs.deploy_target == 'pages'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=${{ inputs.project_or_bucket }}
+
+      - name: Delta sync to Cloudflare R2 (no-overwrite checksum sync)
+        if: github.event_name != 'pull_request' && inputs.deploy_target == 'r2'
+        env:
+          RCLONE_CONFIG_R2_TYPE: s3
+          RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+          RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          RCLONE_CONFIG_R2_ENDPOINT: "https://${{ secrets.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com"
+        run: |
+          curl -fsSL https://rclone.org/install.sh | sudo bash
+          rclone sync dist/ r2:${{ inputs.project_or_bucket }} --checksum

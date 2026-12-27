@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="ap-section">
+  <div class="ap-container ap-reader-article">
+    <header class="ap-reader-header">
+      <div class="ap-tags">
+        <span class="ap-hero-badge">{{ serial.badge }}</span>
+        <span class="ap-tag">{{ serial.status | title }}</span>
+        {% if serial.schedule %}<span class="ap-tag">{{ serial.schedule }}</span>{% endif %}
+      </div>
+      <h1>{{ serial.title }}</h1>
+      {% if serial.subtitle %}<p class="ap-card-meta">{{ serial.subtitle }}</p>{% endif %}
+      {% if serial.synopsis %}<p>{{ serial.synopsis }}</p>{% endif %}
+      {% if serial.rss %}
+      <p><a href="{{ serial.url }}feed.xml" class="ap-btn ap-btn-sm">Subscribe to Serial Atom Feed</a></p>
+      {% endif %}
+    </header>
+
+    {% include "partials/serial_anchors.html" %}
+
+    <section class="ap-section">
+      <h2>Volumes &amp; Chapters</h2>
+      {% for vol in serial.volumes %}
+      <details class="ap-accordion"{% if serial.current_volume and vol.slug == serial.current_volume.slug %} open{% endif %}>
+        <summary class="ap-accordion__summary">
+          <span class="ap-accordion__title">{{ vol.title }}</span>
+          <span class="ap-accordion__badge">{{ vol.chapters | length }} chapters</span>
+          <span class="ap-accordion__indicator" aria-hidden="true"></span>
+        </summary>
+        <div class="ap-accordion__body">
+          {% if vol.synopsis %}<p>{{ vol.synopsis }}</p>{% endif %}
+          <ol>
+            {% for ch in vol.chapters %}
+            <li>
+              <a href="{{ ch.url }}">Chapter {{ ch.number }}: {{ ch.title }}</a>
+              {% if ch.publish_date %}
+              <span class="ap-card-meta">({{ ch.publish_date.strftime('%Y-%m-%d') }})</span>
+              {% endif %}
+            </li>
+            {% endfor %}
+          </ol>
+        </div>
+      </details>
+      {% endfor %}
+    </section>
+  </div>
+</section>
+{% endblock %}

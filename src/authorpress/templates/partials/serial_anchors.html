@@ -1,0 +1,24 @@
+<div class="ap-serial-anchors" aria-label="Serial reading quick links">
+  {% if serial.entry_chapter %}
+  <a href="{{ serial.entry_chapter.url }}" class="ap-serial-anchor" data-anchor="entry">
+    <span class="ap-serial-anchor__label">First Chapter (Vol. 1)</span>
+    <span>Ch. {{ serial.entry_chapter.number }}: {{ serial.entry_chapter.title }}</span>
+  </a>
+  {% endif %}
+  {% if serial.current_volume_start %}
+  <a href="{{ serial.current_volume_start.url }}" class="ap-serial-anchor" data-anchor="current-volume">
+    <span class="ap-serial-anchor__label">Current Vol. ({{ serial.current_volume.title }})</span>
+    <span>Ch. {{ serial.current_volume_start.number }}: {{ serial.current_volume_start.title }}</span>
+  </a>
+  {% endif %}
+  {% if serial.latest_chapter %}
+  <a href="{{ serial.latest_chapter.url }}" class="ap-serial-anchor" data-anchor="latest">
+    <span class="ap-serial-anchor__label">Latest Chapter</span>
+    <span>Vol. {{ serial.latest_chapter.volume_number }}, Ch. {{ serial.latest_chapter.number }}: {{ serial.latest_chapter.title }}</span>
+  </a>
+  {% endif %}
+  <a href="#" class="ap-serial-anchor ap-is-hidden" data-serial-resume="{{ serial.id }}">
+    <span class="ap-serial-anchor__label">Resume Reading</span>
+    <span data-resume-title>Continue</span>
+  </a>
+</div>

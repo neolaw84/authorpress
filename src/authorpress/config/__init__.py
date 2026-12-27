@@ -1,0 +1,46 @@
+"""Declarative configuration models and YAML loader for AuthorPress."""
+
+from .loader import ConfigError, load_site_config
+from .models import (
+    AuthorConfig,
+    BlogCollectionConfig,
+    CatalogCollectionConfig,
+    CollectionConfig,
+    HomepageConfig,
+    HomepageSection,
+    IntegrationsConfig,
+    MiniSiteCollectionConfig,
+    NavigationConfig,
+    NavItem,
+    NavSection,
+    OpsecConfig,
+    SerialCollectionConfig,
+    SidebarConfig,
+    SiteConfig,
+    SiteSettings,
+    SocialLink,
+    ThemeConfig,
+)
+
+__all__ = [
+    "AuthorConfig",
+    "BlogCollectionConfig",
+    "CatalogCollectionConfig",
+    "CollectionConfig",
+    "ConfigError",
+    "HomepageConfig",
+    "HomepageSection",
+    "IntegrationsConfig",
+    "MiniSiteCollectionConfig",
+    "NavItem",
+    "NavSection",
+    "NavigationConfig",
+    "OpsecConfig",
+    "SerialCollectionConfig",
+    "SidebarConfig",
+    "SiteConfig",
+    "SiteSettings",
+    "SocialLink",
+    "ThemeConfig",
+    "load_site_config",
+]

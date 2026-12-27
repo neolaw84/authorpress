@@ -1,0 +1,41 @@
+<header class="ap-header">
+  <div class="ap-container">
+    <nav class="ap-nav" aria-label="Primary navigation">
+      <a href="{{ rel_url('/') }}" class="ap-nav-brand">
+        <span class="ap-nav-logo">{{ config.author.name }}</span>
+        {% if config.author.tagline %}
+        <span class="ap-nav-tagline">{{ config.author.tagline }}</span>
+        {% endif %}
+      </a>
+
+      <div class="ap-nav-right">
+        <ul id="ap-nav-links" class="ap-nav-links">
+          {% for item in nav_topbar %}
+            {% if item.children %}
+            <li class="ap-nav-dropdown">
+              <span class="ap-nav-link" tabindex="0">{{ item.label }} &#9662;</span>
+              <ul class="ap-nav-dropdown-menu">
+                {% for child in item.children %}
+                <li>
+                  <a href="{{ child.href }}"{% if child.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ child.label }}</a>
+                </li>
+                {% endfor %}
+              </ul>
+            </li>
+            {% else %}
+            <li>
+              <a href="{{ item.href }}" class="ap-nav-link"{% if item.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.label }}</a>
+            </li>
+            {% endif %}
+          {% endfor %}
+        </ul>
+
+        {% if config.theme.allow_mode_toggle %}
+        <button id="ap-theme-toggle" class="ap-theme-btn" type="button" aria-label="Toggle color theme">Theme</button>
+        {% endif %}
+
+        <button id="ap-nav-toggle" class="ap-nav-toggle-btn" type="button" aria-label="Toggle navigation menu">Menu</button>
+      </div>
+    </nav>
+  </div>
+</header>

@@ -21,3 +21,15 @@ Thumbs.db
 
 # Local Human Checklists
 docs/studio-human-checklist.md
+
+# AuthorPress Studio Local Secrets & Env Files
+.env
+.env.local
+.env.*.local
+.secrets/
+*.pem
+.amplify/
+amplify.local.json
+studio/node_modules/
+studio/.next/
+*.tsbuildinfo

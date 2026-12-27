@@ -276,3 +276,39 @@ def test_full_build_zero_inline_css_and_valid_outputs(tmp_path: Path) -> None:
     assert payload["added"] == []
     assert payload["modified"] == []
     assert len(res2.report.skipped) >= 12
+
+
+def test_theme_css_mode_replace_omits_builtin_stylesheets(tmp_path: Path) -> None:
+    (tmp_path / "assets" / "css").mkdir(parents=True)
+    (tmp_path / "assets" / "css" / "custom.css").write_text(
+        "body { background: #111; color: #eee; }\n", encoding="utf-8"
+    )
+    (tmp_path / "site.yaml").write_text(
+        """
+site:
+  title: "Replace CSS Author"
+  domain: "https://replace.example"
+author:
+  name: "Author"
+theme:
+  preset: "slate-amber"
+  css_mode: "replace"
+  custom_css: ["assets/css/custom.css"]
+""",
+        encoding="utf-8",
+    )
+    (tmp_path / "content" / "pages").mkdir(parents=True)
+    (tmp_path / "content" / "pages" / "about.md").write_text(
+        '---\ntitle: "About"\n---\nHello world.\n', encoding="utf-8"
+    )
+
+    res = SiteBuilder().build(tmp_path)
+    html_text = (res.dist_dir / "index.html").read_text(encoding="utf-8")
+    soup = BeautifulSoup(html_text, "html.parser")
+    hrefs = [lnk.get("href", "") for lnk in soup.find_all("link", rel="stylesheet")]
+
+    assert not any("authorpress.css" in h for h in hrefs)
+    assert not any("themes/slate-amber.css" in h for h in hrefs)
+    assert any("assets/css/custom.css" in h for h in hrefs)
+    assert soup.find("style") is None
+    assert not soup.find_all(attrs={"style": True})

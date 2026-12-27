@@ -1,0 +1,105 @@
+{
+  "description": "Schema for serial.yaml metadata.",
+  "properties": {
+    "title": {
+      "default": "",
+      "title": "Title",
+      "type": "string"
+    },
+    "subtitle": {
+      "default": "",
+      "title": "Subtitle",
+      "type": "string"
+    },
+    "synopsis": {
+      "default": "",
+      "title": "Synopsis",
+      "type": "string"
+    },
+    "badge": {
+      "default": "Serialized Fiction",
+      "title": "Badge",
+      "type": "string"
+    },
+    "cover_type": {
+      "default": "dossier",
+      "enum": [
+        "dossier",
+        "image"
+      ],
+      "title": "Cover Type",
+      "type": "string"
+    },
+    "cover_image": {
+      "default": "",
+      "title": "Cover Image",
+      "type": "string"
+    },
+    "stamp": {
+      "default": "SERIAL",
+      "title": "Stamp",
+      "type": "string"
+    },
+    "tags": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Tags",
+      "type": "array"
+    },
+    "status": {
+      "anyOf": [
+        {
+          "enum": [
+            "ongoing",
+            "completed",
+            "hiatus"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Status"
+    },
+    "publish_status": {
+      "default": "publish",
+      "enum": [
+        "draft",
+        "publish"
+      ],
+      "title": "Publish Status",
+      "type": "string"
+    },
+    "schedule": {
+      "default": "",
+      "title": "Schedule",
+      "type": "string"
+    },
+    "current_volume": {
+      "default": "",
+      "title": "Current Volume",
+      "type": "string"
+    },
+    "latest_strategy": {
+      "anyOf": [
+        {
+          "enum": [
+            "sequence",
+            "date"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Latest Strategy"
+    }
+  },
+  "title": "SerialMeta",
+  "type": "object"
+}

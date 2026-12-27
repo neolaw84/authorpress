@@ -322,3 +322,37 @@ theme:
     )
     cfg = load_site_config(tmp_path)
     assert cfg.theme.available_modes == ["light"]
+    assert cfg.theme.css_mode == "extend"
+
+
+def test_theme_css_mode_accepts_replace_and_rejects_invalid(tmp_path: Path) -> None:
+    (tmp_path / "site.yaml").write_text(
+        """
+site:
+  title: "Custom CSS"
+  domain: "https://custom.org"
+author:
+  name: "Author"
+theme:
+  css_mode: "replace"
+  custom_css: ["assets/css/custom.css"]
+""",
+        encoding="utf-8",
+    )
+    cfg = load_site_config(tmp_path)
+    assert cfg.theme.css_mode == "replace"
+
+    (tmp_path / "site.yaml").write_text(
+        """
+site:
+  title: "Bad CSS Mode"
+  domain: "https://custom.org"
+author:
+  name: "Author"
+theme:
+  css_mode: "override"
+""",
+        encoding="utf-8",
+    )
+    with pytest.raises(ConfigError, match="css_mode"):
+        load_site_config(tmp_path)

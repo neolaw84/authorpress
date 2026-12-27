@@ -1,0 +1,93 @@
+{
+  "description": "Front-matter schema for a blog post.",
+  "properties": {
+    "title": {
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    },
+    "date": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "title": "Date"
+    },
+    "type": {
+      "default": "Post",
+      "title": "Type",
+      "type": "string"
+    },
+    "subtitle": {
+      "default": "",
+      "title": "Subtitle",
+      "type": "string"
+    },
+    "summary": {
+      "default": "",
+      "title": "Summary",
+      "type": "string"
+    },
+    "tags": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Tags",
+      "type": "array"
+    },
+    "category": {
+      "default": "",
+      "title": "Category",
+      "type": "string"
+    },
+    "publish_status": {
+      "default": "publish",
+      "enum": [
+        "draft",
+        "publish"
+      ],
+      "title": "Publish Status",
+      "type": "string"
+    },
+    "image": {
+      "default": "",
+      "title": "Image",
+      "type": "string"
+    },
+    "image_alt": {
+      "default": "",
+      "title": "Image Alt",
+      "type": "string"
+    },
+    "image_caption": {
+      "default": "",
+      "title": "Image Caption",
+      "type": "string"
+    },
+    "author": {
+      "default": "",
+      "title": "Author",
+      "type": "string"
+    },
+    "slug": {
+      "default": "",
+      "title": "Slug",
+      "type": "string"
+    }
+  },
+  "required": [
+    "title",
+    "date"
+  ],
+  "title": "PostMeta",
+  "type": "object"
+}

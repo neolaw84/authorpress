@@ -1,0 +1,50 @@
+{
+  "description": "Schema for volume.yaml inside a serial volume directory.",
+  "properties": {
+    "number": {
+      "minimum": 1,
+      "title": "Number",
+      "type": "integer"
+    },
+    "title": {
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    },
+    "subtitle": {
+      "default": "",
+      "title": "Subtitle",
+      "type": "string"
+    },
+    "synopsis": {
+      "default": "",
+      "title": "Synopsis",
+      "type": "string"
+    },
+    "status": {
+      "default": "ongoing",
+      "enum": [
+        "ongoing",
+        "completed",
+        "hiatus"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "publish_status": {
+      "default": "publish",
+      "enum": [
+        "draft",
+        "publish"
+      ],
+      "title": "Publish Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "number",
+    "title"
+  ],
+  "title": "VolumeMeta",
+  "type": "object"
+}

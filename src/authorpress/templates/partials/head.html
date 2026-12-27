@@ -15,8 +15,10 @@
 <meta property="og:image" content="{{ og_image }}">
 {% endif %}
 
+{% if config.theme.css_mode != 'replace' %}
 <link rel="stylesheet" href="{{ asset_url('css/authorpress.css') }}">
 <link rel="stylesheet" href="{{ asset_url('css/themes/' + config.theme.preset + '.css') }}">
+{% endif %}
 {% for css_path in config.theme.custom_css %}
 <link rel="stylesheet" href="{{ rel_url(css_path) }}">
 {% endfor %}

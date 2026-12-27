@@ -1,0 +1,26 @@
+{
+  "name": "authorpress-studio",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    "install": "npm ci",
+    "build": "npx @aws-amplifygen3/adapter-nextjs",
+    "output_directory": ".amplify"
+  },
+  "backend": {
+    "auth": {
+      "appName": "AuthorPress Studio",
+      "emailAndPassword": {
+        "enabled": true
+      },
+      "socialProviders": {
+        "github": {
+          "clientId": "Iv23lieHewriJtPILzXo",
+          "clientSecret": "${env:GITHUB_CLIENT_SECRET}"
+        }
+      }
+    }
+  }
+}

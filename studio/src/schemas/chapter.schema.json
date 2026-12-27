@@ -1,0 +1,76 @@
+{
+  "description": "Front-matter schema for a serial chapter.",
+  "properties": {
+    "number": {
+      "anyOf": [
+        {
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Number"
+    },
+    "title": {
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    },
+    "publish_date": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "format": "date",
+          "type": "string"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Publish Date"
+    },
+    "publish_status": {
+      "default": "publish",
+      "enum": [
+        "draft",
+        "publish"
+      ],
+      "title": "Publish Status",
+      "type": "string"
+    },
+    "author_note": {
+      "default": "",
+      "title": "Author Note",
+      "type": "string"
+    },
+    "author_note_position": {
+      "default": "top",
+      "enum": [
+        "top",
+        "bottom"
+      ],
+      "title": "Author Note Position",
+      "type": "string"
+    },
+    "summary": {
+      "default": "",
+      "title": "Summary",
+      "type": "string"
+    }
+  },
+  "required": [
+    "title"
+  ],
+  "title": "ChapterMeta",
+  "type": "object"
+}

@@ -1,0 +1,117 @@
+{
+  "description": "Schema for external/commercial catalog entries (e.g., Kindle books).",
+  "properties": {
+    "id": {
+      "minLength": 1,
+      "title": "Id",
+      "type": "string"
+    },
+    "title": {
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    },
+    "subtitle": {
+      "default": "",
+      "title": "Subtitle",
+      "type": "string"
+    },
+    "badge": {
+      "default": "Book",
+      "title": "Badge",
+      "type": "string"
+    },
+    "type": {
+      "default": "external",
+      "enum": [
+        "kindle",
+        "external"
+      ],
+      "title": "Type",
+      "type": "string"
+    },
+    "url": {
+      "minLength": 1,
+      "title": "Url",
+      "type": "string"
+    },
+    "cover_type": {
+      "default": "image",
+      "enum": [
+        "dossier",
+        "image"
+      ],
+      "title": "Cover Type",
+      "type": "string"
+    },
+    "cover_image": {
+      "default": "",
+      "title": "Cover Image",
+      "type": "string"
+    },
+    "cover_offset_class": {
+      "default": "",
+      "title": "Cover Offset Class",
+      "type": "string"
+    },
+    "stamp": {
+      "default": "",
+      "title": "Stamp",
+      "type": "string"
+    },
+    "dossier_ref": {
+      "default": "",
+      "title": "Dossier Ref",
+      "type": "string"
+    },
+    "dossier_footer": {
+      "default": "",
+      "title": "Dossier Footer",
+      "type": "string"
+    },
+    "tags": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Tags",
+      "type": "array"
+    },
+    "synopsis": {
+      "default": "",
+      "title": "Synopsis",
+      "type": "string"
+    },
+    "primary_action_label": {
+      "default": "Get Book",
+      "title": "Primary Action Label",
+      "type": "string"
+    },
+    "excerpt_title": {
+      "default": "",
+      "title": "Excerpt Title",
+      "type": "string"
+    },
+    "excerpt_buy_url": {
+      "default": "",
+      "title": "Excerpt Buy Url",
+      "type": "string"
+    },
+    "excerpt_buy_label": {
+      "default": "Continue Reading",
+      "title": "Excerpt Buy Label",
+      "type": "string"
+    },
+    "excerpt_html": {
+      "default": "",
+      "title": "Excerpt Html",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "url"
+  ],
+  "title": "CatalogItem",
+  "type": "object"
+}

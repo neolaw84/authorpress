@@ -1,0 +1,112 @@
+{
+  "description": "Front-matter schema for a standalone mini-site work.",
+  "properties": {
+    "id": {
+      "default": "",
+      "title": "Id",
+      "type": "string"
+    },
+    "title": {
+      "default": "",
+      "title": "Title",
+      "type": "string"
+    },
+    "subtitle": {
+      "default": "",
+      "title": "Subtitle",
+      "type": "string"
+    },
+    "badge": {
+      "default": "Free Edition",
+      "title": "Badge",
+      "type": "string"
+    },
+    "builder": {
+      "default": "",
+      "title": "Builder",
+      "type": "string"
+    },
+    "cover_type": {
+      "default": "dossier",
+      "enum": [
+        "dossier",
+        "image"
+      ],
+      "title": "Cover Type",
+      "type": "string"
+    },
+    "cover_image": {
+      "default": "",
+      "title": "Cover Image",
+      "type": "string"
+    },
+    "cover_offset_class": {
+      "default": "",
+      "title": "Cover Offset Class",
+      "type": "string"
+    },
+    "stamp": {
+      "default": "",
+      "title": "Stamp",
+      "type": "string"
+    },
+    "dossier_ref": {
+      "default": "",
+      "title": "Dossier Ref",
+      "type": "string"
+    },
+    "dossier_footer": {
+      "default": "",
+      "title": "Dossier Footer",
+      "type": "string"
+    },
+    "tags": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Tags",
+      "type": "array"
+    },
+    "synopsis": {
+      "default": "",
+      "title": "Synopsis",
+      "type": "string"
+    },
+    "primary_action_label": {
+      "default": "Read Online",
+      "title": "Primary Action Label",
+      "type": "string"
+    },
+    "excerpt_title": {
+      "default": "",
+      "title": "Excerpt Title",
+      "type": "string"
+    },
+    "excerpt_buy_label": {
+      "default": "Read Full Work",
+      "title": "Excerpt Buy Label",
+      "type": "string"
+    },
+    "excerpt_html": {
+      "default": "",
+      "title": "Excerpt Html",
+      "type": "string"
+    },
+    "date": {
+      "default": "",
+      "title": "Date",
+      "type": "string"
+    },
+    "publish_status": {
+      "default": "publish",
+      "enum": [
+        "draft",
+        "publish"
+      ],
+      "title": "Publish Status",
+      "type": "string"
+    }
+  },
+  "title": "MiniSiteMeta",
+  "type": "object"
+}

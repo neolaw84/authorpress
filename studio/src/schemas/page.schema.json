@@ -1,0 +1,39 @@
+{
+  "description": "Front-matter schema for standalone pages (e.g., About, FAQ).",
+  "properties": {
+    "title": {
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    },
+    "subtitle": {
+      "default": "",
+      "title": "Subtitle",
+      "type": "string"
+    },
+    "description": {
+      "default": "",
+      "title": "Description",
+      "type": "string"
+    },
+    "slug": {
+      "default": "",
+      "title": "Slug",
+      "type": "string"
+    },
+    "publish_status": {
+      "default": "publish",
+      "enum": [
+        "draft",
+        "publish"
+      ],
+      "title": "Publish Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "title"
+  ],
+  "title": "PageMeta",
+  "type": "object"
+}

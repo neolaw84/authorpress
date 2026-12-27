@@ -105,6 +105,7 @@ class ThemeConfig(BaseModel):
     """Visual theme preset and external stylesheet settings."""
 
     preset: Literal["slate-amber", "archival-ink", "minimal-mono"] = "slate-amber"
+    css_mode: Literal["extend", "replace"] = "extend"
     default_mode: Literal["dark", "light", "sepia"] = "dark"
     allow_mode_toggle: bool = True
     available_modes: list[Literal["dark", "light", "sepia"]] = Field(

@@ -1,0 +1,220 @@
+{
+  "components": [
+    {
+      "id": "topbar",
+      "name": "Top Navigation Bar",
+      "selector": ".ap-header / .ap-nav / .ap-nav-link",
+      "description": "Sticky horizontal navigation header, brand title, links, dropdowns, and theme toggle."
+    },
+    {
+      "id": "sidebar",
+      "name": "Sidebar Navigation",
+      "selector": ".ap-sidebar / .ap-sidebar-heading / .ap-sidebar-link",
+      "description": "Persistent side column for collections and serial quick-anchors in sidebar/hybrid layouts."
+    },
+    {
+      "id": "hero",
+      "name": "Homepage Hero",
+      "selector": ".ap-hero / .ap-hero-badge / .ap-hero-title / .ap-hero-lead",
+      "description": "Top landing banner on the site homepage."
+    },
+    {
+      "id": "card",
+      "name": "Post & Work Card",
+      "selector": ".ap-grid / .ap-card / .ap-card-meta / .ap-tags / .ap-tag",
+      "description": "Cards for blog posts, standalone mini-sites, and external book catalog entries."
+    },
+    {
+      "id": "serial-anchors",
+      "name": "Serial 3-Anchor Command Bar",
+      "selector": ".ap-serial-anchors / .ap-serial-anchor / .ap-btn",
+      "description": "Quick links to Entry (Vol 1 Ch 1), Current Volume Start, and Latest Chapter."
+    },
+    {
+      "id": "accordion",
+      "name": "Prose Accordion",
+      "selector": ".ap-accordion / .ap-accordion--thought / .ap-accordion--spoiler",
+      "description": "Native semantic <details>/<summary> container rendered from :::accordion blocks."
+    },
+    {
+      "id": "codeblock",
+      "name": "Syntax Code Block & In-Code Folding",
+      "selector": ".ap-codeblock / .ap-code-line / .ap-code-fold",
+      "description": "Pygments-highlighted fenced code blocks and collapsible code regions."
+    },
+    {
+      "id": "reader",
+      "name": "Distraction-Free Reader & TOC",
+      "selector": ".ap-reader-shell / .ap-reader-toc / .ap-reader-article / .ap-chapter-nav",
+      "description": "Reading view used by mini-sites and serialized story chapters."
+    },
+    {
+      "id": "prose",
+      "name": "Editorial Prose & Blockquotes",
+      "selector": ".ap-prose / .ap-scene-break",
+      "description": "Body copy typography, headings, tables, blockquotes, and scene breaks."
+    }
+  ],
+  "tokens": {
+    "typography_and_layout": [
+      {
+        "name": "--ap-font-sans",
+        "label": "UI Sans Font"
+      },
+      {
+        "name": "--ap-font-serif",
+        "label": "Reading Serif Font"
+      },
+      {
+        "name": "--ap-font-mono",
+        "label": "Code Monospace Font"
+      },
+      {
+        "name": "--ap-content-width",
+        "label": "Reader Column Width"
+      },
+      {
+        "name": "--ap-container-width",
+        "label": "Site Container Width"
+      },
+      {
+        "name": "--ap-reader-font-size",
+        "label": "Reader Font Size"
+      }
+    ],
+    "surfaces_and_borders": [
+      {
+        "name": "--ap-bg",
+        "label": "Page Background",
+        "type": "color"
+      },
+      {
+        "name": "--ap-surface",
+        "label": "Card / Header Surface",
+        "type": "color"
+      },
+      {
+        "name": "--ap-surface-elevated",
+        "label": "Elevated Surface",
+        "type": "color"
+      },
+      {
+        "name": "--ap-code-bg",
+        "label": "Code Block Background",
+        "type": "color"
+      },
+      {
+        "name": "--ap-border",
+        "label": "Subtle Border",
+        "type": "color"
+      },
+      {
+        "name": "--ap-border-strong",
+        "label": "Strong Border",
+        "type": "color"
+      }
+    ],
+    "text_and_status": [
+      {
+        "name": "--ap-text",
+        "label": "Primary Text",
+        "type": "color"
+      },
+      {
+        "name": "--ap-text-muted",
+        "label": "Muted Text",
+        "type": "color"
+      },
+      {
+        "name": "--ap-text-faint",
+        "label": "Faint Metadata Text",
+        "type": "color"
+      },
+      {
+        "name": "--ap-warn",
+        "label": "Warning Accent",
+        "type": "color"
+      },
+      {
+        "name": "--ap-danger",
+        "label": "Danger Accent",
+        "type": "color"
+      },
+      {
+        "name": "--ap-ok",
+        "label": "Success Accent",
+        "type": "color"
+      }
+    ],
+    "brand_and_links": [
+      {
+        "name": "--ap-accent",
+        "label": "Primary Accent",
+        "type": "color"
+      },
+      {
+        "name": "--ap-accent-hover",
+        "label": "Accent Hover",
+        "type": "color"
+      },
+      {
+        "name": "--ap-accent-subtle",
+        "label": "Accent Subtle Tint",
+        "type": "color"
+      },
+      {
+        "name": "--ap-accent-contrast",
+        "label": "Text on Accent",
+        "type": "color"
+      },
+      {
+        "name": "--ap-link",
+        "label": "Link Color",
+        "type": "color"
+      },
+      {
+        "name": "--ap-link-hover",
+        "label": "Link Hover Color",
+        "type": "color"
+      }
+    ],
+    "syntax": [
+      {
+        "name": "--ap-syn-keyword",
+        "label": "Syntax Keyword",
+        "type": "color"
+      },
+      {
+        "name": "--ap-syn-string",
+        "label": "Syntax String",
+        "type": "color"
+      },
+      {
+        "name": "--ap-syn-comment",
+        "label": "Syntax Comment",
+        "type": "color"
+      },
+      {
+        "name": "--ap-syn-number",
+        "label": "Syntax Number",
+        "type": "color"
+      },
+      {
+        "name": "--ap-syn-func",
+        "label": "Syntax Function",
+        "type": "color"
+      },
+      {
+        "name": "--ap-syn-type",
+        "label": "Syntax Type",
+        "type": "color"
+      }
+    ]
+  },
+  "starters": {
+    "darkCss": "/* AuthorPress Default Dark Theme Tokens */\n:root,\n[data-theme=\"dark\"] {\n  color-scheme: dark;\n  --ap-bg: #0e131b;\n  --ap-surface: #151c27;\n  --ap-surface-elevated: #1d2635;\n  --ap-code-bg: #111722;\n  --ap-border: rgba(255, 255, 255, 0.1);\n  --ap-border-strong: rgba(255, 255, 255, 0.2);\n  --ap-text: #e2e8f0;\n  --ap-text-muted: #94a3b8;\n  --ap-text-faint: #64748b;\n  --ap-accent: #f5a65b;\n  --ap-accent-hover: #fba953;\n  --ap-accent-subtle: rgba(245, 166, 91, 0.14);\n  --ap-accent-contrast: #0e131b;\n  --ap-link: #7dd3fc;\n  --ap-link-hover: #bae6fd;\n  --ap-warn: #f5a65b;\n  --ap-danger: #f87171;\n  --ap-ok: #86efac;\n\n  --ap-syn-keyword: #f5a65b;\n  --ap-syn-string: #86efac;\n  --ap-syn-comment: #64748b;\n  --ap-syn-number: #7dd3fc;\n  --ap-syn-func: #c4b5fd;\n  --ap-syn-type: #fde047;\n  --ap-syn-op: #94a3b8;\n  --ap-syn-log-warn: #fbbf24;\n  --ap-syn-log-crit: #f87171;\n}\n",
+    "lightCss": "/* AuthorPress Default Light Theme Tokens */\n[data-theme=\"light\"] {\n  color-scheme: light;\n  --ap-bg: #f8fafc;\n  --ap-surface: #ffffff;\n  --ap-surface-elevated: #f1f5f9;\n  --ap-code-bg: #f1f5f9;\n  --ap-border: rgba(15, 23, 42, 0.1);\n  --ap-border-strong: rgba(15, 23, 42, 0.22);\n  --ap-text: #1e293b;\n  --ap-text-muted: #475569;\n  --ap-text-faint: #64748b;\n  --ap-accent: #b86824;\n  --ap-accent-hover: #9a5318;\n  --ap-accent-subtle: rgba(184, 104, 36, 0.11);\n  --ap-accent-contrast: #ffffff;\n  --ap-link: #0369a1;\n  --ap-link-hover: #075985;\n  --ap-warn: #b45309;\n  --ap-danger: #b91c1c;\n  --ap-ok: #15803d;\n\n  --ap-syn-keyword: #9a3412;\n  --ap-syn-string: #15803d;\n  --ap-syn-comment: #64748b;\n  --ap-syn-number: #0369a1;\n  --ap-syn-func: #6d28d9;\n  --ap-syn-type: #a16207;\n  --ap-syn-op: #475569;\n  --ap-syn-log-warn: #b45309;\n  --ap-syn-log-crit: #b91c1c;\n}\n",
+    "sepiaCss": "/* AuthorPress Default Sepia Theme Tokens */\n[data-theme=\"sepia\"] {\n  color-scheme: light;\n  --ap-bg: #f6f1e6;\n  --ap-surface: #efe8d8;\n  --ap-surface-elevated: #e5dcc8;\n  --ap-code-bg: #eae2d0;\n  --ap-border: rgba(60, 44, 24, 0.12);\n  --ap-border-strong: rgba(60, 44, 24, 0.24);\n  --ap-text: #2a2118;\n  --ap-text-muted: #5c4d3c;\n  --ap-text-faint: #84735e;\n  --ap-accent: #9c4a1a;\n  --ap-accent-hover: #7c3810;\n  --ap-accent-subtle: rgba(156, 74, 26, 0.12);\n  --ap-accent-contrast: #fdfaf3;\n  --ap-link: #1f6b84;\n  --ap-link-hover: #175266;\n  --ap-warn: #9c4a1a;\n  --ap-danger: #9f1239;\n  --ap-ok: #166534;\n\n  --ap-syn-keyword: #9c4a1a;\n  --ap-syn-string: #166534;\n  --ap-syn-comment: #786a58;\n  --ap-syn-number: #1f6b84;\n  --ap-syn-func: #6b21a8;\n  --ap-syn-type: #92400e;\n  --ap-syn-op: #5c4d3c;\n  --ap-syn-log-warn: #b45309;\n  --ap-syn-log-crit: #9f1239;\n}\n",
+    "baseCss": "/* AuthorPress Structural Base CSS (Replace Mode Starter) */\n\n*,\n*::before,\n*::after {\n  box-sizing: border-box;\n}\n\nhtml {\n  -webkit-text-size-adjust: 100%;\n  scroll-behavior: smooth;\n}\n\nbody,\nh1,\nh2,\nh3,\nh4,\np,\nfigure,\nblockquote,\ndl,\ndd {\n  margin: 0;\n}\n\nul,\nol {\n  margin: 0;\n  padding: 0;\n}\n\nimg,\npicture,\nsvg {\n  display: block;\n  max-width: 100%;\n}\n\nbutton,\ninput,\nselect {\n  font: inherit;\n}\n\n:root {\n  --ap-font-sans: \"Inter\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif;\n  --ap-font-serif: \"Lora\", \"Newsreader\", Georgia, \"Times New Roman\", serif;\n  --ap-font-mono: \"JetBrains Mono\", \"SFMono-Regular\", Consolas, monospace;\n  --ap-font-reading: var(--ap-font-serif);\n\n  --ap-content-width: 72ch;\n  --ap-container-width: 1180px;\n  --ap-sidebar-width: 270px;\n  --ap-header-height: 62px;\n  --ap-radius-sm: 6px;\n  --ap-radius-md: 10px;\n  --ap-radius-lg: 14px;\n  --ap-reader-font-size: 1.08rem;\n}\n\n[data-font=\"sans\"] {\n  --ap-font-reading: var(--ap-font-sans);\n}\n\n[data-font=\"serif\"] {\n  --ap-font-reading: var(--ap-font-serif);\n}\n\nbody {\n  background-color: var(--ap-bg);\n  color: var(--ap-text);\n  font-family: var(--ap-font-sans);\n  line-height: 1.65;\n  min-height: 100vh;\n  display: flex;\n  flex-direction: column;\n  transition: background-color 0.25s ease, color 0.25s ease;\n}\n\na {\n  color: var(--ap-link);\n  text-decoration: none;\n}\n\na:hover {\n  color: var(--ap-link-hover);\n  text-decoration: underline;\n}\n\n.ap-skip-link {\n  position: absolute;\n  left: -9999px;\n  top: 0;\n  background: var(--ap-accent);\n  color: var(--ap-accent-contrast);\n  padding: 0.6rem 1rem;\n  z-index: 999;\n  font-weight: 600;\n}\n\n.ap-skip-link:focus {\n  left: 0.75rem;\n  top: 0.75rem;\n  border-radius: var(--ap-radius-sm);\n}\n\n.ap-container {\n  width: 100%;\n  max-width: var(--ap-container-width);\n  margin: 0 auto;\n  padding: 0 1.25rem;\n}\n\n.ap-main {\n  flex: 1;\n}\n\n/* Editorial prose typography */\n.ap-prose {\n  font-family: var(--ap-font-reading);\n  font-size: var(--ap-reader-font-size);\n  line-height: 1.85;\n  color: var(--ap-text);\n}\n\n.ap-prose h1,\n.ap-prose h2,\n.ap-prose h3,\n.ap-prose h4 {\n  font-family: var(--ap-font-sans);\n  line-height: 1.3;\n  margin-top: 2rem;\n  margin-bottom: 0.85rem;\n  scroll-margin-top: calc(var(--ap-header-height) + 1.25rem);\n}\n\n.ap-prose p,\n.ap-prose ul,\n.ap-prose ol,\n.ap-prose blockquote,\n.ap-prose table {\n  margin-bottom: 1.25rem;\n}\n\n.ap-prose ul,\n.ap-prose ol {\n  padding-left: 1.5rem;\n}\n\n.ap-prose blockquote {\n  border-left: 3px solid var(--ap-accent);\n  padding: 0.4rem 1rem;\n  background: var(--ap-accent-subtle);\n  border-radius: 0 var(--ap-radius-sm) var(--ap-radius-sm) 0;\n  color: var(--ap-text-muted);\n}\n\n.ap-prose code {\n  font-family: var(--ap-font-mono);\n  font-size: 0.88em;\n  background: var(--ap-surface-elevated);\n  padding: 0.15em 0.35em;\n  border-radius: 4px;\n}\n\n.ap-prose pre code {\n  background: transparent;\n  padding: 0;\n}\n\n.ap-prose table {\n  width: 100%;\n  border-collapse: collapse;\n  font-size: 0.94rem;\n}\n\n.ap-prose th,\n.ap-prose td {\n  border: 1px solid var(--ap-border);\n  padding: 0.55rem 0.75rem;\n  text-align: left;\n}\n\n.ap-prose th {\n  background: var(--ap-surface-elevated);\n  font-family: var(--ap-font-sans);\n}\n\n.ap-scene-break {\n  border: 0;\n  text-align: center;\n  margin: 2rem 0;\n  color: var(--ap-accent);\n}\n\n.ap-scene-break::after {\n  content: \"\\25C7 \\2022 \\25C7\";\n  letter-spacing: 0.5em;\n}\n\n/* Navigation Header & Hybrid Shell */\n.ap-header {\n  position: sticky;\n  top: 0;\n  z-index: 40;\n  height: var(--ap-header-height);\n  background: var(--ap-surface);\n  border-bottom: 1px solid var(--ap-border);\n  display: flex;\n  align-items: center;\n}\n\n.ap-nav {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 1rem;\n  width: 100%;\n}\n\n.ap-nav-brand {\n  display: flex;\n  flex-direction: column;\n  color: var(--ap-text);\n  text-decoration: none;\n}\n\n.ap-nav-brand:hover {\n  text-decoration: none;\n}\n\n.ap-nav-logo {\n  font-weight: 700;\n  font-size: 1.05rem;\n  letter-spacing: -0.01em;\n}\n\n.ap-nav-tagline {\n  font-size: 0.75rem;\n  color: var(--ap-text-muted);\n}\n\n.ap-nav-right {\n  display: flex;\n  align-items: center;\n  gap: 1rem;\n}\n\n.ap-nav-links {\n  display: flex;\n  align-items: center;\n  gap: 1.1rem;\n  list-style: none;\n}\n\n.ap-nav-link {\n  color: var(--ap-text-muted);\n  font-size: 0.92rem;\n  font-weight: 500;\n}\n\n.ap-nav-link:hover {\n  color: var(--ap-accent);\n  text-decoration: none;\n}\n\n.ap-nav-dropdown {\n  position: relative;\n}\n\n.ap-nav-dropdown-menu {\n  display: none;\n  position: absolute;\n  top: 100%;\n  left: 0;\n  min-width: 210px;\n  background: var(--ap-surface);\n  border: 1px solid var(--ap-border-strong);\n  border-radius: var(--ap-radius-md);\n  padding: 0.45rem;\n  list-style: none;\n  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);\n  z-index: 60;\n}\n\n.ap-nav-dropdown:hover .ap-nav-dropdown-menu,\n.ap-nav-dropdown:focus-within .ap-nav-dropdown-menu {\n  display: block;\n}\n\n.ap-nav-dropdown-menu a {\n  display: block;\n  padding: 0.45rem 0.65rem;\n  border-radius: var(--ap-radius-sm);\n  color: var(--ap-text);\n  font-size: 0.9rem;\n}\n\n.ap-nav-dropdown-menu a:hover {\n  background: var(--ap-surface-elevated);\n  text-decoration: none;\n}\n\n.ap-nav-toggle-btn,\n.ap-theme-btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  padding: 0.42rem 0.72rem;\n  border-radius: var(--ap-radius-sm);\n  border: 1px solid var(--ap-border-strong);\n  background: var(--ap-surface-elevated);\n  color: var(--ap-text);\n  cursor: pointer;\n  font-size: 0.85rem;\n}\n\n.ap-nav-toggle-btn {\n  display: none;\n}\n\n/* Hybrid / Sidebar Shell */\n.ap-shell--with-sidebar {\n  display: grid;\n  grid-template-columns: var(--ap-sidebar-width) minmax(0, 1fr);\n  flex: 1;\n}\n\n.ap-sidebar {\n  background: var(--ap-surface);\n  border-right: 1px solid var(--ap-border);\n  padding: 1.5rem 1.1rem;\n  position: sticky;\n  top: var(--ap-header-height);\n  height: calc(100vh - var(--ap-header-height));\n  overflow-y: auto;\n}\n\n.ap-sidebar-heading {\n  font-size: 0.72rem;\n  text-transform: uppercase;\n  letter-spacing: 0.08em;\n  color: var(--ap-text-faint);\n  margin: 1.1rem 0 0.45rem;\n}\n\n.ap-sidebar-list {\n  list-style: none;\n  display: flex;\n  flex-direction: column;\n  gap: 0.3rem;\n}\n\n.ap-sidebar-link {\n  display: block;\n  padding: 0.35rem 0.55rem;\n  border-radius: var(--ap-radius-sm);\n  color: var(--ap-text-muted);\n  font-size: 0.92rem;\n}\n\n.ap-sidebar-link:hover {\n  background: var(--ap-surface-elevated);\n  color: var(--ap-accent);\n  text-decoration: none;\n}\n\n.ap-sidebar-anchors {\n  list-style: none;\n  margin: 0.25rem 0 0.4rem 0.75rem;\n  padding-left: 0.65rem;\n  border-left: 2px solid var(--ap-border);\n  font-size: 0.82rem;\n}\n\n/* Sections, Hero & Grids */\n.ap-section {\n  padding: 3rem 0;\n}\n\n.ap-hero {\n  padding: 4rem 0 2.5rem;\n  border-bottom: 1px solid var(--ap-border);\n}\n\n.ap-hero-badge {\n  display: inline-block;\n  padding: 0.25rem 0.7rem;\n  border-radius: 999px;\n  background: var(--ap-accent-subtle);\n  color: var(--ap-accent);\n  font-size: 0.8rem;\n  font-weight: 600;\n  margin-bottom: 1rem;\n}\n\n.ap-hero-title {\n  font-size: clamp(1.9rem, 3.6vw, 2.8rem);\n  line-height: 1.18;\n  margin-bottom: 1rem;\n}\n\n.ap-hero-lead {\n  font-size: 1.1rem;\n  color: var(--ap-text-muted);\n  max-width: 65ch;\n}\n\n.ap-section-header {\n  display: flex;\n  justify-content: space-between;\n  align-items: flex-end;\n  gap: 1rem;\n  flex-wrap: wrap;\n  margin-bottom: 1.5rem;\n}\n\n.ap-section-eyebrow {\n  font-size: 0.78rem;\n  text-transform: uppercase;\n  letter-spacing: 0.08em;\n  color: var(--ap-accent);\n  font-weight: 600;\n}\n\n.ap-section-title {\n  font-size: 1.65rem;\n}\n\n.ap-grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));\n  gap: 1.35rem;\n}\n\n/* Cards */\n.ap-card {\n  background: var(--ap-surface);\n  border: 1px solid var(--ap-border);\n  border-radius: var(--ap-radius-lg);\n  padding: 1.25rem;\n  display: flex;\n  flex-direction: column;\n  gap: 0.75rem;\n}\n\n.ap-card-cover {\n  border-radius: var(--ap-radius-md);\n  overflow: hidden;\n  max-height: 200px;\n}\n\n.ap-card-cover-dossier {\n  background: var(--ap-surface-elevated);\n  border: 1px dashed var(--ap-border-strong);\n  border-radius: var(--ap-radius-md);\n  padding: 1rem;\n}\n\n.ap-stamp {\n  display: inline-block;\n  font-family: var(--ap-font-mono);\n  font-size: 0.72rem;\n  padding: 0.15rem 0.45rem;\n  border: 1px solid var(--ap-accent);\n  color: var(--ap-accent);\n  border-radius: 4px;\n  margin-bottom: 0.45rem;\n}\n\n.ap-card-meta {\n  font-size: 0.82rem;\n  color: var(--ap-text-faint);\n  display: flex;\n  gap: 0.5rem;\n  flex-wrap: wrap;\n}\n\n.ap-tags {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 0.4rem;\n}\n\n.ap-tag {\n  font-size: 0.75rem;\n  padding: 0.15rem 0.55rem;\n  border-radius: 999px;\n  background: var(--ap-surface-elevated);\n  color: var(--ap-text-muted);\n  border: 1px solid var(--ap-border);\n}\n\n.ap-card-actions {\n  margin-top: auto;\n  display: flex;\n  gap: 0.6rem;\n  flex-wrap: wrap;\n}\n\n/* Buttons */\n.ap-btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 0.35rem;\n  padding: 0.5rem 0.95rem;\n  border-radius: var(--ap-radius-sm);\n  font-size: 0.9rem;\n  font-weight: 600;\n  border: 1px solid var(--ap-border-strong);\n  background: var(--ap-surface-elevated);\n  color: var(--ap-text);\n  cursor: pointer;\n  text-decoration: none;\n}\n\n.ap-btn:hover {\n  border-color: var(--ap-accent);\n  color: var(--ap-accent);\n  text-decoration: none;\n}\n\n.ap-btn-primary {\n  background: var(--ap-accent);\n  border-color: var(--ap-accent);\n  color: var(--ap-accent-contrast);\n}\n\n.ap-btn-primary:hover {\n  background: var(--ap-accent-hover);\n  color: var(--ap-accent-contrast);\n}\n\n.ap-btn-sm {\n  padding: 0.35rem 0.7rem;\n  font-size: 0.82rem;\n}\n\n/* Serial 3-Anchor Command Bar */\n.ap-serial-anchors {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 0.6rem;\n  padding: 0.85rem;\n  background: var(--ap-surface-elevated);\n  border: 1px solid var(--ap-border);\n  border-radius: var(--ap-radius-md);\n}\n\n.ap-serial-anchor {\n  display: inline-flex;\n  flex-direction: column;\n  padding: 0.45rem 0.75rem;\n  border-radius: var(--ap-radius-sm);\n  border: 1px solid var(--ap-border-strong);\n  background: var(--ap-surface);\n  color: var(--ap-text);\n  font-size: 0.85rem;\n}\n\n.ap-serial-anchor:hover {\n  border-color: var(--ap-accent);\n  text-decoration: none;\n}\n\n.ap-serial-anchor__label {\n  font-size: 0.7rem;\n  text-transform: uppercase;\n  letter-spacing: 0.06em;\n  color: var(--ap-accent);\n  font-weight: 700;\n}\n\n/* Universal Semantic Accordions (Prose & Code) */\n.ap-accordion {\n  margin: 1.25rem 0;\n  border: 1px solid var(--ap-border-strong);\n  border-radius: var(--ap-radius-md);\n  background: var(--ap-surface);\n  overflow: hidden;\n}\n\n.ap-accordion--thought {\n  border-left: 3px solid var(--ap-accent);\n}\n\n.ap-accordion--spoiler {\n  border-left: 3px solid var(--ap-danger);\n}\n\n.ap-accordion__summary {\n  display: flex;\n  align-items: center;\n  gap: 0.6rem;\n  padding: 0.75rem 1rem;\n  cursor: pointer;\n  list-style: none;\n  font-family: var(--ap-font-sans);\n  font-weight: 600;\n  font-size: 0.95rem;\n  background: var(--ap-surface-elevated);\n}\n\n.ap-accordion__summary::-webkit-details-marker {\n  display: none;\n}\n\n.ap-accordion__title {\n  flex: 1;\n}\n\n.ap-accordion__badge {\n  font-family: var(--ap-font-mono);\n  font-size: 0.72rem;\n  padding: 0.12rem 0.45rem;\n  border-radius: 4px;\n  background: var(--ap-accent-subtle);\n  color: var(--ap-accent);\n}\n\n.ap-accordion__indicator::before {\n  content: \"\\25B8\";\n  display: inline-block;\n  transition: transform 0.2s ease;\n}\n\n.ap-accordion[open] > .ap-accordion__summary .ap-accordion__indicator::before {\n  transform: rotate(90deg);\n}\n\n.ap-accordion__body {\n  padding: 1rem;\n  border-top: 1px solid var(--ap-border);\n}\n\n/* Code Blocks & In-Code Folds */\n.ap-codeblock {\n  margin: 1.25rem 0;\n  border: 1px solid var(--ap-border-strong);\n  border-radius: var(--ap-radius-md);\n  background: var(--ap-code-bg);\n  overflow: hidden;\n}\n\n.ap-codeblock__header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 0.45rem 0.85rem;\n  background: var(--ap-surface-elevated);\n  border-bottom: 1px solid var(--ap-border);\n  font-family: var(--ap-font-mono);\n  font-size: 0.78rem;\n}\n\n.ap-codeblock__meta {\n  display: flex;\n  align-items: center;\n  gap: 0.65rem;\n}\n\n.ap-codeblock__lang {\n  color: var(--ap-accent);\n  font-weight: 700;\n  text-transform: uppercase;\n}\n\n.ap-codeblock__title {\n  color: var(--ap-text-muted);\n}\n\n.ap-codeblock__copy {\n  background: var(--ap-surface);\n  color: var(--ap-text);\n  border: 1px solid var(--ap-border-strong);\n  border-radius: 4px;\n  padding: 0.2rem 0.55rem;\n  font-size: 0.75rem;\n  cursor: pointer;\n}\n\n.ap-codeblock__pre {\n  margin: 0;\n  padding: 0.85rem 1rem;\n  overflow-x: auto;\n  font-family: var(--ap-font-mono);\n  font-size: 0.88rem;\n  line-height: 1.55;\n}\n\n.ap-code-line {\n  display: flex;\n  gap: 0.85rem;\n  min-height: 1.4em;\n}\n\n.ap-code-line.is-highlighted {\n  background: var(--ap-accent-subtle);\n  margin: 0 -1rem;\n  padding: 0 1rem;\n}\n\n.ap-code-lineno {\n  user-select: none;\n  min-width: 2.2ch;\n  text-align: right;\n  color: var(--ap-text-faint);\n}\n\n.ap-code-text {\n  white-space: pre;\n}\n\n.ap-code-fold {\n  margin: 0.25rem 0;\n  border: 1px dashed var(--ap-border-strong);\n  border-radius: var(--ap-radius-sm);\n  background: var(--ap-surface);\n}\n\n.ap-code-fold__summary {\n  display: flex;\n  align-items: center;\n  gap: 0.6rem;\n  padding: 0.3rem 0.65rem;\n  cursor: pointer;\n  font-family: var(--ap-font-mono);\n  font-size: 0.8rem;\n  color: var(--ap-accent);\n}\n\n.ap-code-fold__meta {\n  margin-left: auto;\n  color: var(--ap-text-faint);\n}\n\n.ap-code-fold__lines {\n  padding: 0.35rem 0.65rem;\n  border-top: 1px dashed var(--ap-border);\n}\n\n/* Excerpt Modal */\n.ap-modal-backdrop {\n  position: fixed;\n  inset: 0;\n  background: rgba(0, 0, 0, 0.7);\n  display: none;\n  align-items: center;\n  justify-content: center;\n  padding: 1rem;\n  z-index: 100;\n}\n\n.ap-modal-backdrop.is-open {\n  display: flex;\n}\n\n.ap-modal-dialog {\n  width: 100%;\n  max-width: 680px;\n  max-height: 85vh;\n  background: var(--ap-surface);\n  border: 1px solid var(--ap-border-strong);\n  border-radius: var(--ap-radius-lg);\n  display: flex;\n  flex-direction: column;\n  overflow: hidden;\n}\n\n.ap-modal-header,\n.ap-modal-footer {\n  padding: 1rem 1.25rem;\n  border-bottom: 1px solid var(--ap-border);\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n}\n\n.ap-modal-footer {\n  border-bottom: 0;\n  border-top: 1px solid var(--ap-border);\n  justify-content: flex-end;\n}\n\n.ap-modal-body {\n  padding: 1.25rem;\n  overflow-y: auto;\n}\n\n.ap-footer {\n  border-top: 1px solid var(--ap-border);\n  background: var(--ap-surface);\n  padding: 2rem 0;\n  margin-top: 3rem;\n  color: var(--ap-text-muted);\n  font-size: 0.9rem;\n}\n\n.ap-footer-inner {\n  display: flex;\n  justify-content: space-between;\n  gap: 1rem;\n  flex-wrap: wrap;\n}\n\n.ap-is-hidden {\n  display: none;\n}\n\n.ap-mermaid {\n  margin: 1.5rem 0;\n  overflow-x: auto;\n  text-align: center;\n}\n\n.ap-mermaid svg {\n  max-width: 100%;\n  height: auto;\n}\n\n@media (max-width: 960px) {\n  .ap-nav-toggle-btn {\n    display: inline-flex;\n  }\n\n  .ap-nav-links {\n    display: none;\n  }\n\n  .ap-nav-links.is-open {\n    display: flex;\n    flex-direction: column;\n    position: absolute;\n    top: var(--ap-header-height);\n    left: 0;\n    right: 0;\n    background: var(--ap-surface);\n    border-bottom: 1px solid var(--ap-border-strong);\n    padding: 1rem 1.25rem;\n    align-items: flex-start;\n  }\n\n  .ap-shell--with-sidebar {\n    grid-template-columns: 1fr;\n  }\n\n  .ap-sidebar {\n    display: none;\n    position: fixed;\n    left: 0;\n    top: var(--ap-header-height);\n    bottom: 0;\n    width: var(--ap-sidebar-width);\n    z-index: 50;\n  }\n\n  .ap-sidebar.is-open {\n    display: block;\n  }\n}\n\n/* Distraction-Free Reader & Serial Layout */\n.ap-progress-bar {\n  position: fixed;\n  top: 0;\n  left: 0;\n  height: 3px;\n  width: 0%;\n  background: var(--ap-accent);\n  z-index: 80;\n  transition: width 0.08s linear;\n}\n\n.ap-reader-shell {\n  display: grid;\n  grid-template-columns: 280px minmax(0, 1fr);\n  min-height: calc(100vh - var(--ap-header-height));\n}\n\n.ap-reader-toc {\n  background: var(--ap-surface);\n  border-right: 1px solid var(--ap-border);\n  padding: 1.5rem 1.15rem;\n  position: sticky;\n  top: var(--ap-header-height);\n  height: calc(100vh - var(--ap-header-height));\n  overflow-y: auto;\n}\n\n.ap-reader-controls {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 0.45rem;\n  margin-bottom: 1.25rem;\n}\n\n.ap-toc-list {\n  list-style: none;\n  display: flex;\n  flex-direction: column;\n  gap: 0.25rem;\n}\n\n.ap-toc-item a {\n  display: block;\n  padding: 0.3rem 0.5rem;\n  border-radius: var(--ap-radius-sm);\n  font-size: 0.88rem;\n  color: var(--ap-text-muted);\n}\n\n.ap-toc-item.level-2 a {\n  padding-left: 1.1rem;\n}\n\n.ap-toc-item.level-3 a {\n  padding-left: 1.7rem;\n  font-size: 0.83rem;\n}\n\n.ap-toc-item a.is-active,\n.ap-toc-item a:hover {\n  background: var(--ap-accent-subtle);\n  color: var(--ap-accent);\n  text-decoration: none;\n}\n\n.ap-reader-main {\n  padding: 2.5rem 1.5rem 4rem;\n}\n\n.ap-reader-article {\n  max-width: var(--ap-content-width);\n  margin: 0 auto;\n}\n\n.ap-reader-header {\n  padding-bottom: 1.5rem;\n  margin-bottom: 2rem;\n  border-bottom: 1px solid var(--ap-border);\n}\n\n.ap-reader-meta {\n  display: flex;\n  gap: 0.75rem;\n  flex-wrap: wrap;\n  color: var(--ap-text-faint);\n  font-size: 0.85rem;\n  margin-top: 0.75rem;\n}\n\n.ap-chapter-nav {\n  display: flex;\n  justify-content: space-between;\n  gap: 1rem;\n  flex-wrap: wrap;\n  margin: 2rem 0;\n  padding: 1rem 0;\n  border-top: 1px solid var(--ap-border);\n  border-bottom: 1px solid var(--ap-border);\n}\n\n.ap-volume-banner {\n  padding: 0.75rem 1rem;\n  margin-bottom: 1.5rem;\n  border-left: 3px solid var(--ap-accent);\n  background: var(--ap-accent-subtle);\n  border-radius: 0 var(--ap-radius-sm) var(--ap-radius-sm) 0;\n  font-size: 0.9rem;\n}\n\n@media (max-width: 960px) {\n  .ap-reader-shell {\n    grid-template-columns: 1fr;\n  }\n\n  .ap-reader-toc {\n    display: none;\n    position: fixed;\n    left: 0;\n    top: var(--ap-header-height);\n    bottom: 0;\n    width: 280px;\n    z-index: 60;\n  }\n\n  .ap-reader-toc.is-open {\n    display: block;\n  }\n}\n\n/* Pygments Syntax Token Mapping via Theme Custom Properties */\n.highlight .k,\n.highlight .kc,\n.highlight .kd,\n.highlight .kn,\n.highlight .kp,\n.highlight .kr,\n.highlight .kt {\n  color: var(--ap-syn-keyword);\n  font-weight: 600;\n}\n\n.highlight .s,\n.highlight .sa,\n.highlight .sb,\n.highlight .sc,\n.highlight .sd,\n.highlight .s2,\n.highlight .se,\n.highlight .sh,\n.highlight .si,\n.highlight .sx,\n.highlight .sr,\n.highlight .s1,\n.highlight .ss {\n  color: var(--ap-syn-string);\n}\n\n.highlight .c,\n.highlight .ch,\n.highlight .cm,\n.highlight .cp,\n.highlight .cpf,\n.highlight .c1 {\n  color: var(--ap-syn-comment);\n  font-style: italic;\n}\n\n.highlight .cs {\n  color: var(--ap-syn-number);\n}\n\n.highlight .m,\n.highlight .mb,\n.highlight .mf,\n.highlight .mh,\n.highlight .mi,\n.highlight .il,\n.highlight .mo {\n  color: var(--ap-syn-number);\n}\n\n.highlight .nf,\n.highlight .fm,\n.highlight .nd {\n  color: var(--ap-syn-func);\n}\n\n.highlight .nc,\n.highlight .nn,\n.highlight .nt {\n  color: var(--ap-syn-type);\n  font-weight: 600;\n}\n\n.highlight .o,\n.highlight .ow,\n.highlight .p {\n  color: var(--ap-syn-op);\n}\n\n.highlight .gd {\n  color: var(--ap-syn-log-warn);\n  font-weight: 700;\n}\n\n.highlight .gr,\n.highlight .err {\n  color: var(--ap-syn-log-crit);\n  font-weight: 700;\n}\n\n:root,\n[data-theme=\"dark\"] {\n  color-scheme: dark;\n  --ap-bg: #0e131b;\n  --ap-surface: #151c27;\n  --ap-surface-elevated: #1d2635;\n  --ap-code-bg: #111722;\n  --ap-border: rgba(255, 255, 255, 0.1);\n  --ap-border-strong: rgba(255, 255, 255, 0.2);\n  --ap-text: #e2e8f0;\n  --ap-text-muted: #94a3b8;\n  --ap-text-faint: #64748b;\n  --ap-accent: #f5a65b;\n  --ap-accent-hover: #fba953;\n  --ap-accent-subtle: rgba(245, 166, 91, 0.14);\n  --ap-accent-contrast: #0e131b;\n  --ap-link: #7dd3fc;\n  --ap-link-hover: #bae6fd;\n  --ap-warn: #f5a65b;\n  --ap-danger: #f87171;\n  --ap-ok: #86efac;\n\n  --ap-syn-keyword: #f5a65b;\n  --ap-syn-string: #86efac;\n  --ap-syn-comment: #64748b;\n  --ap-syn-number: #7dd3fc;\n  --ap-syn-func: #c4b5fd;\n  --ap-syn-type: #fde047;\n  --ap-syn-op: #94a3b8;\n  --ap-syn-log-warn: #fbbf24;\n  --ap-syn-log-crit: #f87171;\n}\n\n[data-theme=\"light\"] {\n  color-scheme: light;\n  --ap-bg: #f8fafc;\n  --ap-surface: #ffffff;\n  --ap-surface-elevated: #f1f5f9;\n  --ap-code-bg: #f1f5f9;\n  --ap-border: rgba(15, 23, 42, 0.1);\n  --ap-border-strong: rgba(15, 23, 42, 0.22);\n  --ap-text: #1e293b;\n  --ap-text-muted: #475569;\n  --ap-text-faint: #64748b;\n  --ap-accent: #b86824;\n  --ap-accent-hover: #9a5318;\n  --ap-accent-subtle: rgba(184, 104, 36, 0.11);\n  --ap-accent-contrast: #ffffff;\n  --ap-link: #0369a1;\n  --ap-link-hover: #075985;\n  --ap-warn: #b45309;\n  --ap-danger: #b91c1c;\n  --ap-ok: #15803d;\n\n  --ap-syn-keyword: #9a3412;\n  --ap-syn-string: #15803d;\n  --ap-syn-comment: #64748b;\n  --ap-syn-number: #0369a1;\n  --ap-syn-func: #6d28d9;\n  --ap-syn-type: #a16207;\n  --ap-syn-op: #475569;\n  --ap-syn-log-warn: #b45309;\n  --ap-syn-log-crit: #b91c1c;\n}\n"
+  }
+}

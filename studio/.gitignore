@@ -1,4 +1,13 @@
 /.amplify/
-
+/.next/
+/node_modules/
 .secrets/
 /amplify.local.json
+.env
+.env.local
+.env.*.local
+*.pem
+*.tsbuildinfo
+/iam/
+/scripts/
+/AGENTS.md

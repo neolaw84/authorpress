@@ -20,6 +20,8 @@ import {
 import { FileTree } from "@/components/FileTree";
 import { MarkdownEditor } from "@/components/MarkdownEditor";
 import { OpsecAuditPanel } from "@/components/OpsecAuditPanel";
+import { PublishPanel } from "@/components/PublishPanel";
+import { RepoOnboarding } from "@/components/RepoOnboarding";
 import { ThemeStudio } from "@/components/ThemeStudio";
 import { YamlFormBuilder } from "@/components/YamlFormBuilder";
 import {
@@ -58,17 +60,24 @@ export function StudioWorkspace({
   errorMessage,
 }: StudioWorkspaceProps) {
   const isSandbox = initialMode === "sandbox";
-  const baseline = useMemo(() => getBaselineFiles(), []);
 
-  const [files, setFiles] = useState<Record<string, string>>(() => getBaselineFiles());
+  const [baseline, setBaseline] = useState<Record<string, string>>(() =>
+    isSandbox ? getBaselineFiles() : {},
+  );
+  const [files, setFiles] = useState<Record<string, string>>(() =>
+    isSandbox ? getBaselineFiles() : {},
+  );
+  const [githubState, setGithubState] = useState<"loading" | "unbound" | "empty" | "ready">(
+    isSandbox ? "ready" : "loading",
+  );
+  const [repoLabel, setRepoLabel] = useState<string>("");
+  const [githubLoadError, setGithubLoadError] = useState<string | null>(null);
   const [denylist, setDenylist] = useState<string[]>([]);
   const [hydrated, setHydrated] = useState(false);
   const [selectedPath, setSelectedPath] = useState<string>(DEFAULT_PATH);
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("editor");
   const [uiTheme, setUiTheme] = useState<"dark" | "light">("dark");
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-  const [commitMessage, setCommitMessage] = useState("Update site content via AuthorPress Studio");
-  const [publishLog, setPublishLog] = useState<string | null>(null);
   const [statusToast, setStatusToast] = useState<string | null>(
     connected ? "GitHub App installation connected." : null,
   );
@@ -81,8 +90,52 @@ export function StudioWorkspace({
       if (!loaded[DEFAULT_PATH]) {
         setSelectedPath(Object.keys(loaded)[0] ?? "site.yaml");
       }
+      setHydrated(true);
+      return;
     }
+
     setHydrated(true);
+    fetch("/api/github/files", { cache: "no-store" })
+      .then(async (res) => {
+        const data = (await res.json()) as {
+          empty?: boolean;
+          files?: Record<string, string>;
+          binding?: { repo_owner?: string; repo_name?: string };
+          error?: string;
+        };
+        if (res.status === 401 || res.status === 404) {
+          setGithubState("unbound");
+          setGithubLoadError(data.error ?? null);
+          return;
+        }
+        if (!res.ok) {
+          setGithubState("unbound");
+          setGithubLoadError(data.error || "Could not load repository files.");
+          return;
+        }
+        const label =
+          data.binding?.repo_owner && data.binding?.repo_name
+            ? `${data.binding.repo_owner}/${data.binding.repo_name}`
+            : "";
+        setRepoLabel(label);
+
+        const repoFiles = data.files ?? {};
+        if (data.empty || !repoFiles["site.yaml"]) {
+          setGithubState("empty");
+          return;
+        }
+        setBaseline(repoFiles);
+        setFiles(repoFiles);
+        const firstMd =
+          Object.keys(repoFiles).find((p) => p.startsWith("content/") && p.endsWith(".md")) ??
+          "site.yaml";
+        setSelectedPath(firstMd);
+        setGithubState("ready");
+      })
+      .catch(() => {
+        setGithubState("unbound");
+        setGithubLoadError("Network error while loading GitHub repository.");
+      });
   }, [isSandbox]);
 
   useEffect(() => {
@@ -150,9 +203,9 @@ export function StudioWorkspace({
 
   function handleResetSandbox() {
     const fresh = resetSandboxFiles();
+    setBaseline(getBaselineFiles());
     setFiles(fresh);
     setSelectedPath(fresh[DEFAULT_PATH] ? DEFAULT_PATH : "site.yaml");
-    setPublishLog(null);
     showToast("Sandbox reset to baseline example.");
   }
 
@@ -250,7 +303,7 @@ export function StudioWorkspace({
             }`}
           >
             <GitBranch className="h-3 w-3" />
-            {isSandbox ? "Sandbox Demo" : "GitHub Repo"}
+            {isSandbox ? "Sandbox Demo" : repoLabel || "GitHub Repo"}
           </span>
         </div>
 
@@ -292,6 +345,16 @@ export function StudioWorkspace({
         </nav>
 
         <div className="flex items-center gap-2">
+          <Link
+            href="/guides/cdn"
+            className={`hidden rounded-md border px-2.5 py-1.5 text-xs font-medium sm:inline-flex ${
+              isLight
+                ? "border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+                : "border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700"
+            }`}
+          >
+            CDN Guides
+          </Link>
           <button
             type="button"
             onClick={() => setUiTheme((t) => (t === "dark" ? "light" : "dark"))}
@@ -323,7 +386,26 @@ export function StudioWorkspace({
         </div>
       )}
 
-      {/* Main Split Shell */}
+      {/* Main Split Shell or GitHub Onboarding */}
+      {!isSandbox && githubState === "loading" ? (
+        <div className="flex flex-1 items-center justify-center text-xs text-slate-400">
+          Loading bound GitHub repository...
+        </div>
+      ) : !isSandbox && (githubState === "unbound" || githubState === "empty") ? (
+        <RepoOnboarding
+          state={githubState}
+          repoFullName={repoLabel}
+          authError={githubLoadError}
+          isLight={isLight}
+          onInitialized={(createdFiles) => {
+            setBaseline(createdFiles);
+            setFiles(createdFiles);
+            setSelectedPath("site.yaml");
+            setGithubState("ready");
+            showToast(`Initialized AuthorPress inside ${repoLabel}`);
+          }}
+        />
+      ) : (
       <div className="relative flex min-h-0 flex-1">
         {/* Desktop Sidebar */}
         <div className="hidden w-72 shrink-0 lg:block">
@@ -480,137 +562,26 @@ export function StudioWorkspace({
           )}
 
           {activeTab === "publish" && (
-            <div className="flex-1 overflow-y-auto p-6">
-              <div className="mx-auto max-w-3xl space-y-5">
-                <div>
-                  <h2 className="text-lg font-semibold">
-                    {isSandbox ? "Staged Changes & Dry-Run Publish" : "Commit & Publish to CDN"}
-                  </h2>
-                  <p className="text-xs text-slate-400">
-                    {isSandbox
-                      ? "Preview your staged edits locally in Sandbox Mode. Connect a GitHub App repo to push real commits and trigger CDN workflows."
-                      : "Commit changes to your bound AuthorPress repository and trigger your CDN deploy workflow."}
-                  </p>
-                </div>
-
-                <div
-                  className={`rounded-lg border p-4 ${
-                    isLight ? "border-slate-200 bg-slate-50" : "border-slate-800 bg-slate-900/60"
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-semibold">Staged Changes ({changes.length})</h3>
-                    {changes.length > 0 && isSandbox && (
-                      <button
-                        type="button"
-                        onClick={handleResetSandbox}
-                        className="cursor-pointer text-xs text-rose-400 hover:underline"
-                      >
-                        Reset All
-                      </button>
-                    )}
-                  </div>
-
-                  {changes.length === 0 ? (
-                    <p className="mt-3 text-xs text-slate-400">
-                      Working tree is clean — edit any file in the left sidebar to stage changes.
-                    </p>
-                  ) : (
-                    <ul className="mt-3 space-y-1.5">
-                      {changes.map((c) => (
-                        <li
-                          key={c.path}
-                          className={`flex items-center justify-between gap-2 rounded border px-3 py-1.5 text-xs ${
-                            isLight
-                              ? "border-slate-200 bg-white"
-                              : "border-slate-800 bg-slate-950/60"
-                          }`}
-                        >
-                          <div className="flex min-w-0 items-center gap-2">
-                            <span
-                              className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${
-                                c.kind === "added"
-                                  ? "bg-emerald-500/20 text-emerald-400"
-                                  : c.kind === "deleted"
-                                    ? "bg-rose-500/20 text-rose-400"
-                                    : "bg-amber-500/20 text-amber-400"
-                              }`}
-                            >
-                              {c.kind}
-                            </span>
-                            <span className="truncate font-mono">{c.path}</span>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => handleRevertFile(c.path)}
-                            className="shrink-0 cursor-pointer text-[11px] text-slate-400 hover:text-amber-400"
-                          >
-                            Revert
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-
-                <div
-                  className={`space-y-3 rounded-lg border p-4 ${
-                    isLight ? "border-slate-200 bg-slate-50" : "border-slate-800 bg-slate-900/60"
-                  }`}
-                >
-                  <label className="block text-xs font-medium text-slate-400">
-                    Commit Message
-                    <input
-                      type="text"
-                      value={commitMessage}
-                      onChange={(e) => setCommitMessage(e.target.value)}
-                      className={`mt-1.5 w-full rounded-md border px-3 py-2 text-xs ${
-                        isLight
-                          ? "border-slate-300 bg-white text-slate-900"
-                          : "border-slate-700 bg-slate-950 text-slate-100"
-                      }`}
-                    />
-                  </label>
-
-                  <div className="flex flex-wrap items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setPublishLog(
-                          `[Dry-Run] Verified ${changes.length} staged change(s) with message "${commitMessage}". ` +
-                            `OPSEC check: ${opsecReport.errorCount} error(s), ${opsecReport.warningCount} warning(s). ` +
-                            (opsecReport.errorCount > 0
-                              ? "Resolve OPSEC errors before publishing."
-                              : "Ready to dispatch .github/workflows/publish.yml."),
-                        )
-                      }
-                      className="inline-flex cursor-pointer items-center gap-2 rounded-md bg-amber-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-amber-400"
-                    >
-                      <Rocket className="h-3.5 w-3.5" />
-                      {isSandbox ? "Simulate Publish" : "Commit & Dispatch Workflow"}
-                    </button>
-
-                    {!isSandbox && (
-                      <Link
-                        href="/"
-                        className="text-xs font-medium text-sky-400 hover:underline"
-                      >
-                        Manage GitHub App Connection
-                      </Link>
-                    )}
-                  </div>
-
-                  {publishLog && (
-                    <div className="rounded-md border border-emerald-500/30 bg-emerald-500/10 p-3 font-mono text-xs text-emerald-300">
-                      {publishLog}
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
+            <PublishPanel
+              files={files}
+              changes={changes}
+              isSandbox={isSandbox}
+              isLight={isLight}
+              opsecErrorCount={opsecReport.errorCount}
+              opsecWarningCount={opsecReport.warningCount}
+              repoLabel={repoLabel}
+              onRevertFile={handleRevertFile}
+              onResetSandbox={handleResetSandbox}
+              onUpdateFile={handleUpdateSpecificFile}
+              onCommitSuccess={(committed) => {
+                setBaseline(committed);
+                showToast("Committed changes to GitHub.");
+              }}
+            />
           )}
         </main>
       </div>
+      )}
     </div>
   );
 }

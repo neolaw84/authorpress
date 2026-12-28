@@ -71,7 +71,7 @@ export default function HomePage() {
     setAuthError(null);
     const { data, error } = await client.auth.signIn.social({
       provider: "github",
-      callbackURL: "/studio",
+      callbackURL: "/studio?mode=github",
     });
     if (error) {
       setAuthError(error.message || "Could not start GitHub sign-in.");
@@ -100,9 +100,15 @@ export default function HomePage() {
           </div>
         </div>
         <div className="flex items-center gap-3 text-sm">
+          <Link
+            href="/guides/cdn"
+            className="hidden rounded-lg border border-slate-800 px-3 py-2 text-xs font-medium text-slate-300 hover:border-amber-500/50 hover:text-amber-300 sm:inline-flex"
+          >
+            CDN Guides
+          </Link>
           {authReady && signedInUser ? (
             <Link
-              href="/studio"
+              href="/studio?mode=github"
               className="rounded-lg bg-slate-800 px-3.5 py-2 font-medium text-slate-100 ring-1 ring-slate-700 hover:bg-slate-700"
             >
               Open Studio ({signedInUser})
@@ -185,7 +191,12 @@ export default function HomePage() {
 
       <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-800/80 pt-6 text-xs text-slate-500">
         <span>Powered by AuthorPress + AWS Amplify Gen 3</span>
-        <span>Zero passwords &bull; Zero broad PATs &bull; Client-side EXIF scrubbing</span>
+        <div className="flex items-center gap-4">
+          <Link href="/guides/cdn" className="text-slate-400 hover:text-amber-300">
+            CDN Setup Guides
+          </Link>
+          <span>Zero passwords &bull; Zero broad PATs &bull; Client-side EXIF scrubbing</span>
+        </div>
       </footer>
     </main>
   );

@@ -11,13 +11,13 @@ export async function GET(request: NextRequest) {
   const rawId = request.nextUrl.searchParams.get("installation_id");
   const installationId = rawId ? Number(rawId) : NaN;
   if (!Number.isInteger(installationId) || installationId <= 0) {
-    return NextResponse.redirect(new URL("/studio?error=missing_installation", request.url));
+    return NextResponse.redirect(new URL("/studio?mode=github&error=missing_installation", request.url));
   }
 
   try {
     const repos = await listInstallationRepos(installationId);
     if (repos.length === 0) {
-      return NextResponse.redirect(new URL("/studio?error=no_repo_selected", request.url));
+      return NextResponse.redirect(new URL("/studio?mode=github&error=no_repo_selected", request.url));
     }
 
     // Bind the first selected repository (single-repo OPSEC model)
@@ -38,15 +38,21 @@ export async function GET(request: NextRequest) {
 
     if (error) {
       return NextResponse.redirect(
-        new URL(`/studio?error=${encodeURIComponent(error.code || "db_error")}`, request.url),
+        new URL(
+          `/studio?mode=github&error=${encodeURIComponent(error.code || "db_error")}`,
+          request.url,
+        ),
       );
     }
 
-    return NextResponse.redirect(new URL("/studio?connected=1", request.url));
+    return NextResponse.redirect(new URL("/studio?mode=github&connected=1", request.url));
   } catch (err) {
     const msg = err instanceof Error ? err.message : "installation_failed";
     return NextResponse.redirect(
-      new URL(`/studio?error=${encodeURIComponent(msg.slice(0, 120))}`, request.url),
+      new URL(
+        `/studio?mode=github&error=${encodeURIComponent(msg.slice(0, 120))}`,
+        request.url,
+      ),
     );
   }
 }

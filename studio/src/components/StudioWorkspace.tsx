@@ -2,10 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import yaml from "js-yaml";
 import {
-  AlertTriangle,
-  CheckCircle2,
   FileCode2,
   FolderTree,
   GitBranch,
@@ -20,9 +17,16 @@ import {
   Sun,
   X,
 } from "lucide-react";
-import cssContract from "@/schemas/css-contract.json";
 import { FileTree } from "@/components/FileTree";
 import { MarkdownEditor } from "@/components/MarkdownEditor";
+import { OpsecAuditPanel } from "@/components/OpsecAuditPanel";
+import { ThemeStudio } from "@/components/ThemeStudio";
+import { YamlFormBuilder } from "@/components/YamlFormBuilder";
+import {
+  loadLocalDenylist,
+  runOpsecAudit,
+  saveLocalDenylist,
+} from "@/lib/opsec";
 import {
   computeFileChanges,
   getBaselineFiles,
@@ -38,24 +42,6 @@ interface StudioWorkspaceProps {
   initialMode: "sandbox" | "github";
   connected?: boolean;
   errorMessage?: string;
-}
-
-interface ParsedSiteSummary {
-  valid: boolean;
-  error?: string;
-  title?: string;
-  domain?: string;
-  authorName?: string;
-  preset?: string;
-  cssMode?: string;
-  navLayout?: string;
-  collections?: Array<{ id?: string; type?: string; title?: string; url_prefix?: string }>;
-}
-
-interface OpsecFinding {
-  path: string;
-  rule: string;
-  detail: string;
 }
 
 const DEFAULT_PATH = "content/articles/2026-10-10-cold-chain-telemetry.md";
@@ -75,6 +61,7 @@ export function StudioWorkspace({
   const baseline = useMemo(() => getBaselineFiles(), []);
 
   const [files, setFiles] = useState<Record<string, string>>(() => getBaselineFiles());
+  const [denylist, setDenylist] = useState<string[]>([]);
   const [hydrated, setHydrated] = useState(false);
   const [selectedPath, setSelectedPath] = useState<string>(DEFAULT_PATH);
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("editor");
@@ -87,6 +74,7 @@ export function StudioWorkspace({
   );
 
   useEffect(() => {
+    setDenylist(loadLocalDenylist());
     if (isSandbox) {
       const loaded = loadSandboxFiles();
       setFiles(loaded);
@@ -102,6 +90,12 @@ export function StudioWorkspace({
       saveSandboxFiles(files);
     }
   }, [files, hydrated, isSandbox]);
+
+  useEffect(() => {
+    if (hydrated) {
+      saveLocalDenylist(denylist);
+    }
+  }, [denylist, hydrated]);
 
   const changes = useMemo(() => computeFileChanges(files, baseline), [files, baseline]);
   const changeSet = useMemo(() => new Set(changes.map((c) => c.path)), [changes]);
@@ -162,18 +156,14 @@ export function StudioWorkspace({
     showToast("Sandbox reset to baseline example.");
   }
 
-  function handleOpenCustomCss() {
-    const target = "assets/css/custom.css";
-    if (!Object.prototype.hasOwnProperty.call(files, target)) {
-      setFiles((prev) => ({
-        ...prev,
-        [target]:
-          "@layer custom {\n  :root,\n  [data-theme=\"dark\"] {\n    --ap-accent: #f5a65b;\n  }\n}\n",
-      }));
-    }
-    setSelectedPath(target);
-    setActiveTab("editor");
-    showToast("Opened assets/css/custom.css");
+  function handleUpdateSpecificFile(path: string, nextContent: string) {
+    setFiles((prev) => ({ ...prev, [path]: nextContent }));
+  }
+
+  function handleAddCleanImage(path: string, dataUri: string) {
+    setFiles((prev) => ({ ...prev, [path]: dataUri }));
+    setSelectedPath(path);
+    showToast(`Saved EXIF-clean image to ${path}`);
   }
 
   function handleEditorKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
@@ -190,71 +180,15 @@ export function StudioWorkspace({
     });
   }
 
-  const yamlTargetPath =
-    selectedPath.endsWith(".yaml") || selectedPath.endsWith(".yml") ? selectedPath : "site.yaml";
-
-  const parsedSite = useMemo<ParsedSiteSummary>(() => {
-    const raw = files["site.yaml"] ?? "";
-    try {
-      const doc = yaml.load(raw) as Record<string, unknown> | null;
-      if (!doc || typeof doc !== "object") {
-        return { valid: false, error: "site.yaml must be a YAML mapping." };
-      }
-      const site = (doc.site ?? {}) as Record<string, unknown>;
-      const author = (doc.author ?? {}) as Record<string, unknown>;
-      const theme = (doc.theme ?? {}) as Record<string, unknown>;
-      const nav = (doc.navigation ?? {}) as Record<string, unknown>;
-      const collections = Array.isArray(doc.collections)
-        ? (doc.collections as ParsedSiteSummary["collections"])
-        : [];
-      return {
-        valid: true,
-        title: String(site.title ?? "(untitled)"),
-        domain: String(site.domain ?? ""),
-        authorName: String(author.name ?? ""),
-        preset: String(theme.preset ?? "slate-amber"),
-        cssMode: String(theme.css_mode ?? "extend"),
-        navLayout: String(nav.layout ?? "topbar"),
-        collections,
-      };
-    } catch (err) {
-      return {
-        valid: false,
-        error: err instanceof Error ? err.message : "Invalid YAML syntax.",
-      };
-    }
-  }, [files]);
-
-  const opsecFindings = useMemo<OpsecFinding[]>(() => {
-    const findings: OpsecFinding[] = [];
-    for (const [path, content] of Object.entries(files)) {
-      if (isImageDataUri(content)) continue;
-      if (path.endsWith(".md")) {
-        const fmMatch = content.match(/^---\s*\r?\n([\s\S]*?)\r?\n---/);
-        if (fmMatch && /^\s*draft\s*:/m.test(fmMatch[1])) {
-          findings.push({
-            path,
-            rule: "legacy-draft-key",
-            detail: 'Legacy "draft:" key detected; use publish_status: "draft" | "publish".',
-          });
-        }
-        if (/<style[\s>]/i.test(content) || /\sstyle\s*=\s*["']/i.test(content)) {
-          findings.push({
-            path,
-            rule: "inline-css",
-            detail: "Inline <style> tag or style=\"...\" attribute violates strict CSS separation.",
-          });
-        }
-      }
-    }
-    return findings;
-  }, [files]);
+  const opsecReport = useMemo(() => runOpsecAudit(files, denylist), [files, denylist]);
+  const totalOpsecIssues = opsecReport.errorCount + opsecReport.warningCount;
 
   const tabs: Array<{
     id: WorkspaceTab;
     label: string;
     icon: typeof PenLine;
     badge?: number | string;
+    badgeAlert?: boolean;
   }> = [
     { id: "editor", label: "Editor", icon: PenLine },
     { id: "yaml", label: "YAML GUI", icon: FileCode2 },
@@ -263,7 +197,8 @@ export function StudioWorkspace({
       id: "opsec",
       label: "OPSEC Guard",
       icon: ShieldCheck,
-      badge: opsecFindings.length > 0 ? opsecFindings.length : undefined,
+      badge: totalOpsecIssues > 0 ? totalOpsecIssues : undefined,
+      badgeAlert: opsecReport.errorCount > 0,
     },
     {
       id: "publish",
@@ -272,10 +207,6 @@ export function StudioWorkspace({
       badge: changes.length > 0 ? changes.length : undefined,
     },
   ];
-
-  const totalTokens = useMemo(() => {
-    return Object.values(cssContract.tokens).reduce((acc, arr) => acc + arr.length, 0);
-  }, []);
 
   return (
     <div
@@ -347,7 +278,9 @@ export function StudioWorkspace({
                     className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
                       active
                         ? "bg-slate-950/20 text-slate-950"
-                        : "bg-amber-500/20 text-amber-400"
+                        : tab.badgeAlert
+                          ? "bg-rose-500/25 text-rose-400"
+                          : "bg-amber-500/20 text-amber-400"
                     }`}
                   >
                     {tab.badge}
@@ -481,7 +414,7 @@ export function StudioWorkspace({
                   />
                   <p className="text-xs text-slate-400">
                     Binary media preview (<code className="text-amber-300">{selectedPath}</code>).
-                    Client-side EXIF stripping arrives on Day 4.
+                    Upload new images via the <strong>OPSEC Guard</strong> tab to strip EXIF locally.
                   </p>
                 </div>
               ) : selectedPath.toLowerCase().endsWith(".md") ? (
@@ -511,207 +444,39 @@ export function StudioWorkspace({
           )}
 
           {activeTab === "yaml" && (
-            <div className="flex-1 overflow-y-auto p-6">
-              <div className="mx-auto max-w-4xl space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <h2 className="text-lg font-semibold">YAML Configuration Overview</h2>
-                    <p className="text-xs text-slate-400">
-                      Live parsed summary of <code className="text-amber-300">site.yaml</code>{" "}
-                      (Day 4 expands this into full schema-driven forms).
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${
-                        parsedSite.valid
-                          ? "bg-emerald-500/15 text-emerald-400"
-                          : "bg-rose-500/15 text-rose-400"
-                      }`}
-                    >
-                      {parsedSite.valid ? (
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                      ) : (
-                        <AlertTriangle className="h-3.5 w-3.5" />
-                      )}
-                      {parsedSite.valid ? "Valid YAML" : "YAML Error"}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedPath(yamlTargetPath);
-                        setActiveTab("editor");
-                      }}
-                      className="cursor-pointer rounded-md bg-amber-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-amber-400"
-                    >
-                      Edit Raw YAML ({yamlTargetPath})
-                    </button>
-                  </div>
-                </div>
-
-                {!parsedSite.valid ? (
-                  <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-300">
-                    {parsedSite.error}
-                  </div>
-                ) : (
-                  <>
-                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                      {[
-                        ["Site Title", parsedSite.title],
-                        ["Author", parsedSite.authorName],
-                        ["Domain", parsedSite.domain],
-                        ["Theme Preset", parsedSite.preset],
-                        ["CSS Mode", parsedSite.cssMode],
-                        ["Nav Layout", parsedSite.navLayout],
-                      ].map(([label, val]) => (
-                        <div
-                          key={label}
-                          className={`rounded-lg border p-4 ${
-                            isLight ? "border-slate-200 bg-slate-50" : "border-slate-800 bg-slate-900/60"
-                          }`}
-                        >
-                          <div className="text-[11px] font-medium text-slate-400">{label}</div>
-                          <div className="mt-1 truncate text-sm font-semibold">{val || "—"}</div>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div
-                      className={`rounded-lg border p-4 ${
-                        isLight ? "border-slate-200 bg-slate-50" : "border-slate-800 bg-slate-900/60"
-                      }`}
-                    >
-                      <h3 className="text-sm font-semibold">
-                        Declared Collections ({parsedSite.collections?.length ?? 0})
-                      </h3>
-                      <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                        {parsedSite.collections?.map((col, idx) => (
-                          <div
-                            key={col.id ?? idx}
-                            className={`rounded-md border px-3 py-2 text-xs ${
-                              isLight
-                                ? "border-slate-200 bg-white"
-                                : "border-slate-800 bg-slate-950/60"
-                            }`}
-                          >
-                            <div className="flex items-center justify-between font-medium">
-                              <span>{col.title || col.id}</span>
-                              <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] text-amber-400 uppercase">
-                                {col.type}
-                              </span>
-                            </div>
-                            <div className="mt-1 font-mono text-[11px] text-slate-400">
-                              {col.url_prefix}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
+            <YamlFormBuilder
+              files={files}
+              selectedPath={selectedPath}
+              isLight={isLight}
+              onUpdateFile={handleUpdateSpecificFile}
+              onSelectFile={handleSelectFile}
+            />
           )}
 
           {activeTab === "theme" && (
-            <div className="flex-1 overflow-y-auto p-6">
-              <div className="mx-auto max-w-4xl space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <h2 className="text-lg font-semibold">BYO-CSS Component &amp; Token Contract</h2>
-                    <p className="text-xs text-slate-400">
-                      {cssContract.components.length} semantic component selectors &amp;{" "}
-                      {totalTokens} Dark/Light CSS tokens exported from AuthorPress.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleOpenCustomCss}
-                    className="cursor-pointer rounded-md bg-amber-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-amber-400"
-                  >
-                    Create / Open assets/css/custom.css
-                  </button>
-                </div>
-
-                <div
-                  className={`overflow-hidden rounded-lg border ${
-                    isLight ? "border-slate-200" : "border-slate-800"
-                  }`}
-                >
-                  <table className="w-full text-left text-xs">
-                    <thead className={isLight ? "bg-slate-100" : "bg-slate-900"}>
-                      <tr>
-                        <th className="px-4 py-2.5 font-semibold">Component</th>
-                        <th className="px-4 py-2.5 font-semibold">Selectors</th>
-                        <th className="px-4 py-2.5 font-semibold">Purpose</th>
-                      </tr>
-                    </thead>
-                    <tbody className={`divide-y ${isLight ? "divide-slate-200" : "divide-slate-800"}`}>
-                      {cssContract.components.map((comp) => (
-                        <tr key={comp.id}>
-                          <td className="px-4 py-2.5 font-medium whitespace-nowrap">{comp.name}</td>
-                          <td className="px-4 py-2.5 font-mono text-[11px] text-amber-400">
-                            {comp.selector}
-                          </td>
-                          <td className="px-4 py-2.5 text-slate-400">{comp.description}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
+            <ThemeStudio
+              files={files}
+              isLight={isLight}
+              onUpdateFile={handleUpdateSpecificFile}
+              onOpenFile={(path) => {
+                setSelectedPath(path);
+                setActiveTab("editor");
+              }}
+            />
           )}
 
           {activeTab === "opsec" && (
-            <div className="flex-1 overflow-y-auto p-6">
-              <div className="mx-auto max-w-3xl space-y-4">
-                <div>
-                  <h2 className="text-lg font-semibold">Pre-Commit OPSEC Guard</h2>
-                  <p className="text-xs text-slate-400">
-                    Scans Markdown files in your workspace for legacy{" "}
-                    <code className="text-amber-300">draft:</code> keys and forbidden inline CSS
-                    (EXIF stripping &amp; custom denylist arrive on Day 4).
-                  </p>
-                </div>
-
-                {opsecFindings.length === 0 ? (
-                  <div className="flex items-center gap-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-300">
-                    <CheckCircle2 className="h-5 w-5 shrink-0" />
-                    <span>
-                      All {Object.keys(files).length} workspace files passed inline-CSS and
-                      frontmatter schema checks.
-                    </span>
-                  </div>
-                ) : (
-                  <div className="space-y-2">
-                    {opsecFindings.map((finding, idx) => (
-                      <div
-                        key={`${finding.path}-${idx}`}
-                        className="flex items-start justify-between gap-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs"
-                      >
-                        <div>
-                          <div className="font-mono font-semibold text-amber-300">
-                            {finding.path}
-                          </div>
-                          <p className="mt-1 text-slate-300">{finding.detail}</p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedPath(finding.path);
-                            setActiveTab("editor");
-                          }}
-                          className="shrink-0 cursor-pointer rounded border border-amber-500/40 px-2.5 py-1 font-medium text-amber-300 hover:bg-amber-500/20"
-                        >
-                          Open File
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
+            <OpsecAuditPanel
+              files={files}
+              denylist={denylist}
+              isLight={isLight}
+              onDenylistChange={setDenylist}
+              onAddCleanImage={handleAddCleanImage}
+              onOpenFile={(path) => {
+                setSelectedPath(path);
+                setActiveTab("editor");
+              }}
+            />
           )}
 
           {activeTab === "publish" && (
@@ -813,7 +578,10 @@ export function StudioWorkspace({
                       onClick={() =>
                         setPublishLog(
                           `[Dry-Run] Verified ${changes.length} staged change(s) with message "${commitMessage}". ` +
-                            `OPSEC check: ${opsecFindings.length} issue(s). Ready to dispatch .github/workflows/publish.yml.`,
+                            `OPSEC check: ${opsecReport.errorCount} error(s), ${opsecReport.warningCount} warning(s). ` +
+                            (opsecReport.errorCount > 0
+                              ? "Resolve OPSEC errors before publishing."
+                              : "Ready to dispatch .github/workflows/publish.yml."),
                         )
                       }
                       className="inline-flex cursor-pointer items-center gap-2 rounded-md bg-amber-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-amber-400"

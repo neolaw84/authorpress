@@ -74,6 +74,20 @@ class OpsecConfig(BaseModel):
     strip_exif: bool = True
     strict_exif: bool = False
     emit_generator_meta: bool = False
+    denylist: list[str] = Field(default_factory=list)
+
+    @field_validator("denylist")
+    @classmethod
+    def normalize_denylist(cls, value: list[str]) -> list[str]:
+        """Strip whitespace, drop empty items, and deduplicate while preserving order."""
+        cleaned: list[str] = []
+        seen: set[str] = set()
+        for item in value:
+            stripped = item.strip()
+            if stripped and stripped.casefold() not in seen:
+                cleaned.append(stripped)
+                seen.add(stripped.casefold())
+        return cleaned
 
 
 class IntegrationsConfig(BaseModel):

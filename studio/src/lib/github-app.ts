@@ -54,18 +54,29 @@ export function createGitHubAppJwt(): string {
 
 /**
  * Exchange a GitHub App installation_id for a short-lived (1 hour) scoped token.
+ * Optionally pin the token strictly to the specified repository names.
  */
-export async function getInstallationAccessToken(installationId: number): Promise<string> {
+export async function getInstallationAccessToken(
+  installationId: number,
+  repositories?: string[],
+): Promise<string> {
   const jwt = createGitHubAppJwt();
+  const hasRepos = Boolean(repositories && repositories.length > 0);
+  const headers: Record<string, string> = {
+    Accept: "application/vnd.github+json",
+    Authorization: `Bearer ${jwt}`,
+    "X-GitHub-Api-Version": "2022-11-28",
+  };
+  if (hasRepos) {
+    headers["Content-Type"] = "application/json";
+  }
+
   const res = await fetch(
     `https://api.github.com/app/installations/${installationId}/access_tokens`,
     {
       method: "POST",
-      headers: {
-        Accept: "application/vnd.github+json",
-        Authorization: `Bearer ${jwt}`,
-        "X-GitHub-Api-Version": "2022-11-28",
-      },
+      headers,
+      body: hasRepos ? JSON.stringify({ repositories }) : undefined,
       cache: "no-store",
     },
   );
@@ -77,6 +88,94 @@ export async function getInstallationAccessToken(installationId: number): Promis
 
   const data = (await res.json()) as { token: string };
   return data.token;
+}
+
+/**
+ * Exchange a GitHub OAuth authorization code for a short-lived user access token
+ * used solely to verify installation ownership via GET /user/installations.
+ */
+export async function exchangeOAuthCodeForUserToken({
+  code,
+  redirectUri,
+}: {
+  code: string;
+  redirectUri: string;
+}): Promise<string> {
+  const clientId = process.env.GITHUB_CLIENT_ID;
+  const clientSecret =
+    process.env.GITHUB_CLIENT_SECRET_OAUTH || process.env.GITHUB_CLIENT_SECRET;
+  if (!clientId || !clientSecret) {
+    throw new Error(
+      "Missing GITHUB_CLIENT_ID or GITHUB_CLIENT_SECRET_OAUTH/GITHUB_CLIENT_SECRET in server environment.",
+    );
+  }
+
+  const res = await fetch("https://github.com/login/oauth/access_token", {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      client_id: clientId,
+      client_secret: clientSecret,
+      code,
+      redirect_uri: redirectUri,
+    }),
+    cache: "no-store",
+  });
+
+  const data = (await res.json()) as {
+    access_token?: string;
+    error?: string;
+    error_description?: string;
+  };
+
+  if (!res.ok || !data.access_token) {
+    const detail = data.error_description || data.error || `HTTP ${res.status}`;
+    throw new Error(`Failed to exchange GitHub OAuth code: ${detail}`);
+  }
+
+  return data.access_token;
+}
+
+/**
+ * Verify that the GitHub user represented by userAccessToken owns/can access
+ * the specified GitHub App installation_id.
+ */
+export async function verifyUserOwnsInstallation(
+  userAccessToken: string,
+  installationId: number,
+): Promise<boolean> {
+  for (let page = 1; page <= 5; page++) {
+    const res = await fetch(
+      `https://api.github.com/user/installations?per_page=100&page=${page}`,
+      {
+        headers: {
+          Accept: "application/vnd.github+json",
+          Authorization: `Bearer ${userAccessToken}`,
+          "X-GitHub-Api-Version": "2022-11-28",
+        },
+        cache: "no-store",
+      },
+    );
+
+    if (!res.ok) {
+      const body = await res.text();
+      throw new Error(`Failed to verify user installations (${res.status}): ${body}`);
+    }
+
+    const data = (await res.json()) as { installations?: Array<{ id: number }> };
+    const installations = data.installations ?? [];
+    if (installations.some((inst) => inst.id === installationId)) {
+      return true;
+    }
+    if (installations.length < 100) {
+      break;
+    }
+  }
+
+  return false;
 }
 
 /**

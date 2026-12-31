@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
+  Cloud,
+  Download,
   ExternalLink,
   KeyRound,
   Lock,
@@ -15,8 +17,10 @@ import {
 } from "lucide-react";
 import {
   CDN_GUIDES,
+  CLOUDFORMATION_TEMPLATE_PATH,
   generatePublishWorkflowYaml,
-  type CdnProvider,
+  getCloudFormationLaunchUrl,
+  hasPublicCloudFormationS3Url,
 } from "@/lib/cdn-workflows";
 import { encryptSecretForGitHub, encryptSecretSandboxDemo } from "@/lib/crypto";
 import type { FileChange } from "@/lib/sandbox-fs";
@@ -63,15 +67,15 @@ export function PublishPanel({
   const [commitStatus, setCommitStatus] = useState<string | null>(null);
   const [commitError, setCommitError] = useState<string | null>(null);
 
-  // CDN Workflow Wizard state
-  const [cdn, setCdn] = useState<CdnProvider>("cloudflare");
-  const [targetName, setTargetName] = useState("my-author-site");
+  // AWS S3 + CloudFront Workflow Wizard state
+  const [awsRegion, setAwsRegion] = useState("us-east-1");
+  const [targetName, setTargetName] = useState("my-author-site-bucket");
   const [extraTarget, setExtraTarget] = useState("");
   const [enableSchedule, setEnableSchedule] = useState(false);
   const [workflowNotice, setWorkflowNotice] = useState<string | null>(null);
 
   // Pass-Through Secrets state
-  const [secretName, setSecretName] = useState("CLOUDFLARE_API_TOKEN");
+  const [secretName, setSecretName] = useState("AWS_ROLE_TO_ASSUME");
   const [secretValue, setSecretValue] = useState("");
   const [encrypting, setEncrypting] = useState(false);
   const [secretStatus, setSecretStatus] = useState<string | null>(null);
@@ -152,14 +156,14 @@ export function PublishPanel({
 
   function handleWriteWorkflow() {
     const content = generatePublishWorkflowYaml({
-      provider: cdn,
+      provider: "aws",
       targetName,
+      region: awsRegion,
       distributionOrUrlMap: extraTarget,
-      hostname: extraTarget,
       enableSchedule,
     });
     onUpdateFile(".github/workflows/publish.yml", content);
-    setWorkflowNotice(`Staged .github/workflows/publish.yml for ${CDN_GUIDES[cdn].name}.`);
+    setWorkflowNotice(`Staged .github/workflows/publish.yml for ${CDN_GUIDES.aws.name}.`);
   }
 
   async function handlePushPassThroughSecret(e: React.FormEvent) {
@@ -242,7 +246,15 @@ export function PublishPanel({
     }
   }
 
-  const guide = CDN_GUIDES[cdn];
+  const guide = CDN_GUIDES.aws;
+  const [repoOwner, repoName] = (repoLabel ?? "").split("/");
+  const cfnLaunchUrl = getCloudFormationLaunchUrl({
+    region: awsRegion,
+    bucketName: targetName,
+    githubOwner: repoOwner,
+    githubRepo: repoName,
+  });
+  const isQuickCreate = hasPublicCloudFormationS3Url();
   const cardClass = `rounded-xl border p-5 ${
     isLight ? "border-slate-200 bg-slate-50" : "border-slate-800 bg-slate-900/60"
   }`;
@@ -376,63 +388,94 @@ export function PublishPanel({
         </section>
 
         <div className="grid gap-6 lg:grid-cols-2">
-          {/* 2. CDN Workflow Wizard */}
+          {/* 2. AWS S3 + CloudFront Workflow Wizard & CloudFormation */}
           <section className={`${cardClass} space-y-3 text-xs`}>
-            <div className="flex items-center gap-2">
-              <Workflow className="h-4 w-4 text-amber-400" />
-              <h3 className="text-sm font-semibold">CDN Workflow Wizard</h3>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Workflow className="h-4 w-4 text-amber-400" />
+                <h3 className="text-sm font-semibold">AWS S3 + CloudFront (OIDC)</h3>
+              </div>
+              <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-medium text-amber-300">
+                Secretless OIDC
+              </span>
             </div>
             <p className="text-slate-400">
-              Generates <code className="text-amber-300">.github/workflows/publish.yml</code> wired
-              to AuthorPress&apos;s reusable multi-CDN delta deploy workflow.
+              Provision your Private S3 + CloudFront OAC + OIDC IAM Role via CloudFormation, then
+              write <code className="text-amber-300">.github/workflows/publish.yml</code>.
             </p>
 
-            <label className="block">
-              <span className="text-slate-400">CDN Target</span>
-              <select
-                value={cdn}
-                onChange={(e) => {
-                  const next = e.target.value as CdnProvider;
-                  setCdn(next);
-                  setSecretName(CDN_GUIDES[next].requiredSecrets[0].name);
-                  setTargetName(CDN_GUIDES[next].targetPlaceholder);
-                }}
-                className={inputClass}
-              >
-                <option value="cloudflare">Cloudflare Pages / R2</option>
-                <option value="aws">AWS S3 + CloudFront (OIDC)</option>
-                <option value="gcp">GCP Cloud Storage + Cloud CDN (OIDC)</option>
-                <option value="bunny">Bunny.net (Bunny Storage + CDN)</option>
-              </select>
-            </label>
+            <div
+              className={`rounded-lg border p-3 ${
+                isLight ? "border-sky-200 bg-sky-50/70" : "border-sky-500/25 bg-sky-500/10"
+              }`}
+            >
+              <div className="flex items-center gap-1.5 font-semibold text-sky-400">
+                <Cloud className="h-3.5 w-3.5" />
+                <span>1-Click AWS Infrastructure (CloudFormation)</span>
+              </div>
+              <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
+                {isQuickCreate
+                  ? "Opens AWS CloudFormation Quick-Create with the AuthorPress template pre-loaded. Zero static AWS keys ever leave AWS."
+                  : "Download the AuthorPress CloudFormation template and upload it in AWS CloudFormation Console. Zero static AWS keys ever leave AWS."}
+              </p>
+              <div className="mt-2.5 flex flex-wrap gap-2">
+                <a
+                  href={cfnLaunchUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-sky-500 px-3 py-1.5 text-[11px] font-semibold text-slate-950 hover:bg-sky-400"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  {isQuickCreate ? "Launch CloudFormation Stack" : "Open CloudFormation Console"}
+                </a>
+                <a
+                  href={CLOUDFORMATION_TEMPLATE_PATH}
+                  download="aws-s3-cloudfront.yaml"
+                  className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-[11px] font-medium ${
+                    isLight
+                      ? "border-slate-300 bg-white text-slate-800 hover:border-sky-400"
+                      : "border-slate-700 bg-slate-950 text-slate-200 hover:border-sky-500/60"
+                  }`}
+                >
+                  <Download className="h-3.5 w-3.5 text-amber-400" />
+                  Download YAML
+                </a>
+              </div>
+            </div>
 
-            <label className="block">
-              <span className="text-slate-400">{guide.targetFieldLabel}</span>
-              <input
-                type="text"
-                value={targetName}
-                onChange={(e) => setTargetName(e.target.value)}
-                className={`${inputClass} font-mono`}
-              />
-            </label>
-
-            {cdn !== "cloudflare" && (
+            <div className="grid gap-2.5 sm:grid-cols-2">
               <label className="block">
-                <span className="text-slate-400">
-                  {cdn === "aws"
-                    ? "CloudFront Distribution ID (Optional)"
-                    : cdn === "gcp"
-                      ? "Cloud CDN URL Map Name (Optional)"
-                      : "BunnyCDN Pull Zone Hostname"}
-                </span>
+                <span className="text-slate-400">AWS Region</span>
                 <input
                   type="text"
-                  value={extraTarget}
-                  onChange={(e) => setExtraTarget(e.target.value)}
+                  value={awsRegion}
+                  onChange={(e) => setAwsRegion(e.target.value)}
+                  placeholder="us-east-1"
                   className={`${inputClass} font-mono`}
                 />
               </label>
-            )}
+
+              <label className="block">
+                <span className="text-slate-400">{guide.targetFieldLabel}</span>
+                <input
+                  type="text"
+                  value={targetName}
+                  onChange={(e) => setTargetName(e.target.value)}
+                  className={`${inputClass} font-mono`}
+                />
+              </label>
+            </div>
+
+            <label className="block">
+              <span className="text-slate-400">CloudFront Distribution ID (From Stack Outputs)</span>
+              <input
+                type="text"
+                value={extraTarget}
+                onChange={(e) => setExtraTarget(e.target.value)}
+                placeholder="E1A2B3C4D5E6F7"
+                className={`${inputClass} font-mono`}
+              />
+            </label>
 
             <label className="flex items-center gap-2 pt-1">
               <input

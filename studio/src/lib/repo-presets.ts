@@ -9,6 +9,8 @@ export interface PresetOptions {
   domain: string;
   cdn: CdnProvider;
   cdnTarget: string;
+  awsRegion?: string;
+  cloudfrontDistributionId?: string;
 }
 
 export function buildPresetFiles(opts: PresetOptions): Record<string, string> {
@@ -20,6 +22,8 @@ export function buildPresetFiles(opts: PresetOptions): Record<string, string> {
   const workflow = generatePublishWorkflowYaml({
     provider: opts.cdn,
     targetName: opts.cdnTarget,
+    region: opts.awsRegion,
+    distributionOrUrlMap: opts.cloudfrontDistributionId,
   });
 
   if (opts.preset === "two-blogs-serial") {

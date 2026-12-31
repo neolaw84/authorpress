@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { GitBranch, Play, Rocket, Sparkles } from "lucide-react";
+import { ExternalLink, GitBranch, Play, Rocket, Sparkles } from "lucide-react";
 import { getAmplifyClient } from "@/lib/amplify-client";
-import type { CdnProvider } from "@/lib/cdn-workflows";
 import { buildPresetFiles, type PresetId } from "@/lib/repo-presets";
 
 interface RepoOnboardingProps {
@@ -29,8 +28,9 @@ export function RepoOnboarding({
   const [authorName, setAuthorName] = useState("Pen Name");
   const [siteTitle, setSiteTitle] = useState("Essays & Serialized Fiction");
   const [domain, setDomain] = useState("https://example.org");
-  const [cdn, setCdn] = useState<CdnProvider>("cloudflare");
-  const [cdnTarget, setCdnTarget] = useState("my-author-site");
+  const [awsRegion, setAwsRegion] = useState("us-east-1");
+  const [cdnTarget, setCdnTarget] = useState("my-author-site-bucket");
+  const [distributionId, setDistributionId] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(authError ?? null);
 
@@ -64,8 +64,10 @@ export function RepoOnboarding({
         authorName,
         siteTitle,
         domain,
-        cdn,
+        cdn: "aws",
         cdnTarget,
+        awsRegion,
+        cloudfrontDistributionId: distributionId,
       });
       const changes = Object.entries(files).map(([path, content]) => ({
         path,
@@ -119,7 +121,10 @@ export function RepoOnboarding({
           <p className="mt-2 text-xs leading-relaxed text-slate-400">
             Unlike broad GitHub OAuth tokens that expose all your private repositories, AuthorPress
             Studio uses a GitHub App installation scoped strictly to{" "}
-            <strong className="text-slate-200">one selected repository</strong>.
+            <strong className="text-slate-200">one selected repository</strong> and intentionally
+            never asks for account-wide repo-creation permissions (<code>repo</code> scope). New
+            users should create an empty repo on GitHub first, then select just that 1 repository
+            and let Studio&apos;s 1-Click Scaffolder populate it.
           </p>
 
           {error && (
@@ -137,6 +142,16 @@ export function RepoOnboarding({
               <GitBranch className="h-4 w-4" />
               1. Sign In with GitHub
             </button>
+
+            <a
+              href="https://github.com/new?name=my-authorpress-site&description=My+AuthorPress+publication"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-4 py-2.5 text-xs font-semibold text-slate-100 hover:border-amber-500/60"
+            >
+              <ExternalLink className="h-4 w-4 text-amber-400" />
+              Create a new repo on GitHub
+            </a>
 
             <a
               href={installUrl}
@@ -226,28 +241,41 @@ export function RepoOnboarding({
             </label>
 
             <label className="block">
-              <span className="text-slate-400">Day-0 CDN Target</span>
-              <select
-                value={cdn}
-                onChange={(e) => setCdn(e.target.value as CdnProvider)}
+              <span className="text-slate-400">AWS Region (S3 Bucket)</span>
+              <input
+                type="text"
+                value={awsRegion}
+                onChange={(e) => setAwsRegion(e.target.value)}
+                placeholder="us-east-1 or ap-southeast-2"
                 className={inputClass}
-              >
-                <option value="cloudflare">Cloudflare Pages / R2</option>
-                <option value="aws">AWS S3 + CloudFront (OIDC)</option>
-                <option value="gcp">GCP Storage + Cloud CDN (OIDC)</option>
-                <option value="bunny">Bunny.net Storage + CDN</option>
-              </select>
+              />
             </label>
 
-            <label className="block sm:col-span-2">
-              <span className="text-slate-400">CDN Project / Bucket / Zone Name</span>
+            <label className="block">
+              <span className="text-slate-400">Private S3 Bucket Name</span>
               <input
                 type="text"
                 value={cdnTarget}
                 onChange={(e) => setCdnTarget(e.target.value)}
+                placeholder="my-author-site-bucket"
                 className={inputClass}
               />
             </label>
+
+            <label className="block">
+              <span className="text-slate-400">CloudFront Distribution ID (Optional)</span>
+              <input
+                type="text"
+                value={distributionId}
+                onChange={(e) => setDistributionId(e.target.value)}
+                placeholder="E1A2B3C4D5E6F7 (add after CloudFormation)"
+                className={inputClass}
+              />
+            </label>
+
+            <p className="text-[11px] text-slate-400 sm:col-span-2">
+              Studio configures <strong className="text-slate-200">AWS S3 + CloudFront (Secretless OIDC)</strong> by default. You can launch the CloudFormation stack from the Publish tab right after scaffolding.
+            </p>
           </div>
 
           <button

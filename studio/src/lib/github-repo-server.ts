@@ -43,7 +43,7 @@ export async function requireBoundRepoContext(): Promise<
   }
 
   const binding = data as RepoBindingRecord;
-  const token = await getInstallationAccessToken(binding.installation_id);
+  const token = await getInstallationAccessToken(binding.installation_id, [binding.repo_name]);
 
   return {
     ok: true,

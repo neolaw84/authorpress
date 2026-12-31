@@ -81,10 +81,10 @@ export const CDN_GUIDES: Record<CdnProvider, CdnGuide> = {
       },
     ],
     setupSteps: [
-      "Create an S3 bucket and attach a CloudFront distribution (Origin Access Control).",
-      "Add GitHub's OIDC Identity Provider (token.actions.githubusercontent.com) in AWS IAM.",
-      "Create an IAM Role scoped to your single GitHub repository with S3 + CloudFront invalidation rights.",
-      "Pass the Role ARN into AWS_ROLE_TO_ASSUME and commit .github/workflows/publish.yml.",
+      "Launch the AuthorPress CloudFormation stack (infra/aws-s3-cloudfront.yaml) in AWS Console — fill in BucketName, GitHubOwner, and GitHubRepo.",
+      "CloudFormation atomically creates your Private S3 Bucket, CloudFront Distribution with OAC, directory index rewrite Function, AWS Shield Standard protection, and single-repo OIDC IAM Role.",
+      "Copy RoleArn from CloudFormation Outputs and encrypt it into AWS_ROLE_TO_ASSUME via Pass-Through Secrets.",
+      "Copy BucketName, AwsRegion, and DistributionId into .github/workflows/publish.yml and click Trigger Publish Now.",
     ],
   },
   gcp: {
@@ -161,6 +161,48 @@ export const CDN_GUIDES: Record<CdnProvider, CdnGuide> = {
   },
 };
 
+export const CLOUDFORMATION_TEMPLATE_PATH = "/templates/aws-s3-cloudfront.yaml";
+
+export function hasPublicCloudFormationS3Url(): boolean {
+  return Boolean(process.env.NEXT_PUBLIC_CFN_TEMPLATE_S3_URL?.trim());
+}
+
+/**
+ * Build the AWS CloudFormation Console URL.
+ * When NEXT_PUBLIC_CFN_TEMPLATE_S3_URL is configured (a public S3 object URL for
+ * infra/aws-s3-cloudfront.yaml), opens 1-click Quick-Create with parameters pre-filled.
+ * Otherwise opens the CloudFormation Create Stack (upload template) screen.
+ */
+export function getCloudFormationLaunchUrl(opts?: {
+  region?: string;
+  stackName?: string;
+  bucketName?: string;
+  githubOwner?: string;
+  githubRepo?: string;
+}): string {
+  const region = opts?.region?.trim() || "us-east-1";
+  const templateS3Url = process.env.NEXT_PUBLIC_CFN_TEMPLATE_S3_URL?.trim();
+
+  if (!templateS3Url) {
+    return `https://${region}.console.aws.amazon.com/cloudformation/home?region=${encodeURIComponent(region)}#/stacks/create/template`;
+  }
+
+  const params = new URLSearchParams();
+  params.set("templateURL", templateS3Url);
+  params.set("stackName", opts?.stackName?.trim() || "authorpress-site");
+  if (opts?.bucketName?.trim()) {
+    params.set("param_BucketName", opts.bucketName.trim());
+  }
+  if (opts?.githubOwner?.trim()) {
+    params.set("param_GitHubOwner", opts.githubOwner.trim());
+  }
+  if (opts?.githubRepo?.trim()) {
+    params.set("param_GitHubRepo", opts.githubRepo.trim());
+  }
+
+  return `https://${region}.console.aws.amazon.com/cloudformation/home?region=${encodeURIComponent(region)}#/stacks/quickcreate?${params.toString()}`;
+}
+
 export function generatePublishWorkflowYaml(opts: {
   provider: CdnProvider;
   targetName: string;
@@ -193,7 +235,10 @@ export function generatePublishWorkflowYaml(opts: {
       "    with:",
       `      deploy_target: "${opts.deployTarget || "pages"}"`,
       `      project_or_bucket: "${target}"`,
-      "    secrets: inherit",
+      "    secrets:",
+      "      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}",
+      "      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}",
+      "      AUTHORPRESS_DENYLIST: ${{ secrets.AUTHORPRESS_DENYLIST }}",
       "",
     ].join("\n");
   }
@@ -221,7 +266,9 @@ export function generatePublishWorkflowYaml(opts: {
       `      aws_region: "${opts.region?.trim() || "us-east-1"}"`,
       `      s3_bucket: "${target}"`,
       `      cloudfront_distribution_id: "${opts.distributionOrUrlMap?.trim() || ""}"`,
-      "    secrets: inherit",
+      "    secrets:",
+      "      AWS_ROLE_TO_ASSUME: ${{ secrets.AWS_ROLE_TO_ASSUME }}",
+      "      AUTHORPRESS_DENYLIST: ${{ secrets.AUTHORPRESS_DENYLIST }}",
       "",
     ].join("\n");
   }
@@ -248,7 +295,10 @@ export function generatePublishWorkflowYaml(opts: {
       "    with:",
       `      gcs_bucket: "${target}"`,
       `      url_map_name: "${opts.distributionOrUrlMap?.trim() || ""}"`,
-      "    secrets: inherit",
+      "    secrets:",
+      "      GCP_WORKLOAD_IDENTITY_PROVIDER: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}",
+      "      GCP_SERVICE_ACCOUNT: ${{ secrets.GCP_SERVICE_ACCOUNT }}",
+      "      AUTHORPRESS_DENYLIST: ${{ secrets.AUTHORPRESS_DENYLIST }}",
       "",
     ].join("\n");
   }
@@ -270,7 +320,10 @@ export function generatePublishWorkflowYaml(opts: {
     "    with:",
     `      storage_zone: "${target}"`,
     `      cdn_hostname: "${opts.hostname?.trim() || "example.org"}"`,
-    "    secrets: inherit",
+    "    secrets:",
+    "      BUNNY_STORAGE_PASSWORD: ${{ secrets.BUNNY_STORAGE_PASSWORD }}",
+    "      BUNNY_API_KEY: ${{ secrets.BUNNY_API_KEY }}",
+    "      AUTHORPRESS_DENYLIST: ${{ secrets.AUTHORPRESS_DENYLIST }}",
     "",
   ].join("\n");
 }

@@ -5,6 +5,7 @@
 > **Target Category**: **Personal Expression**  
 > **Timeline**: 7 Days  
 > **Human Action Checklist**: See [studio-human-checklist.md](studio-human-checklist.md)  
+> **Security Model**: See [security-model.md](security-model.md)  
 > **Architecture**: Next.js (App Router, TypeScript) + **AWS Amplify Gen 3** (`amplify.jsonc`, Better Auth, Serverless Postgres 17) + **Single-Repo GitHub App** + **100% Client-Side Preview & OPSEC Guard**
 
 ---
@@ -29,6 +30,8 @@ AuthorPress gives independent and pseudonymous authors a fast, tracker-free, mul
 
 ### 2.1 Auth & Publishing Flow (Single GitHub App + Zero Credential Storage)
 
+For threat model details, installation ownership verification (`install-callback` → `verify-install`), and token pinning, see [security-model.md](security-model.md).
+
 ```mermaid
 sequenceDiagram
     actor Author as Author (Browser)
@@ -37,14 +40,18 @@ sequenceDiagram
     participant GH as GitHub App (Scoped to 1 Repo)
     participant CDN as Author's Independent CDN
 
-    Note over Author,Studio: Zero Email/Password — GitHub App handles Auth + 1-Repo Scoping
-    Author->>Studio: Click "Continue with GitHub"
-    Studio->>GH: Redirect (OAuth + "Request user authorization during installation")
-    Author->>GH: Sign in & select ONE repo ("Only select repositories")
-    GH-->>Studio: Callback (?code=...&installation_id=...)
-    Studio->>GH: Server-side exchange (code -> short-lived user token)
-    Studio->>DB: Upsert (user_id, installation_id, repo_owner, repo_name)
-    Studio-->>Author: Set HttpOnly session cookie (Better Auth)
+    Note over Author,Studio: Step 1: Sign in via Amplify Gen 3 Better Auth (GitHub)
+    Author->>Studio: Click "1. Sign In with GitHub"
+    Studio->>GH: Redirect via Amplify Auth GitHub provider
+    GH-->>Studio: Session established (HttpOnly cookie / token)
+
+    Note over Author,Studio: Step 2: Select 1 Repo + Verify Installation Ownership
+    Author->>GH: Install GitHub App on ONE repo ("Only select repositories")
+    GH-->>Studio: GET /api/github/install-callback?installation_id=X
+    Studio-->>GH: Redirect to OAuth authorize with HMAC state + nonce cookie
+    GH-->>Studio: GET /api/github/verify-install?code=...&state=...
+    Studio->>GH: Exchange code (in-memory only) & verify GET /user/installations contains X
+    Studio->>DB: Upsert (user_id, installation_id, repo_owner, repo_name) [1 user = 1 repo]
 
     Note over Author,CDN: Day-to-Day Authoring & Publishing (Client-Side Preview & OPSEC)
     Author->>Studio: Edit Markdown / YAML GUI / Theme CSS / Upload Image (EXIF stripped in browser)
@@ -98,7 +105,7 @@ studio/                              # Next.js + Amplify Gen 3 web application
         ├── ThemeStudio.tsx          # Component Gallery (Dark/Light), Token Customizer & BYO-CSS editor
         ├── OpsecAuditPanel.tsx      # Live pre-commit OPSEC badge & issue list
         ├── PublishPanel.tsx         # Trigger deploy, Actions status, Pass-Through Secrets modal
-        └── RepoOnboarding.tsx       # Pick bound repo or 1-click "Create AuthorPress Repo"
+        └── RepoOnboarding.tsx       # Create on GitHub link, bind 1 repo & 1-click scaffolder
 ```
 
 ---
@@ -107,7 +114,7 @@ studio/                              # Next.js + Amplify Gen 3 web application
 
 ### Module A: Interactive Sandbox Mode & 1-Click Repo Onboarding
 - **Zero-Login Sandbox Mode**: Loads `examples/author-a-dual-blog-serial` into an in-memory virtual filesystem (`sandbox-fs.ts`) persisted in `localStorage`. Judges can edit chapters, test `:::accordion`, tweak `site.yaml` via the GUI, customize/replace CSS, upload an image to see EXIF stripped, and run the OPSEC audit with zero login friction.
-- **GitHub Onboarding**: Authenticated users either bind their existing single AuthorPress repo (from their GitHub App installation) or click **"Create New AuthorPress Repo"** to scaffold a preset (`two-blogs-serial`, `single-blog-minisites`, or `minimal`) with `.github/workflows/publish.yml` pre-wired.
+- **GitHub Onboarding**: Authenticated users either link an existing single repository, click **"Create a new repo on GitHub ↗"** to create an empty repo with zero broad OAuth scopes, or bind one repo via the GitHub App installation and use the **1-Click AuthorPress Scaffolder** (`two-blogs-serial`, `single-blog-minisites`, or `minimal`) with `.github/workflows/publish.yml` pre-wired.
 
 ### Module B: Schema-Driven YAML & Frontmatter GUI
 - Run `scripts/export_schemas.py` to export JSON Schemas from `src/authorpress/config/models.py` (`SiteConfig`) and `src/authorpress/content/frontmatter.py` (`PostFrontMatter`, `ChapterFrontMatter`, `SerialConfig`, `VolumeConfig`).

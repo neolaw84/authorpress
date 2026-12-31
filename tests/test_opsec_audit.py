@@ -4,9 +4,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from click.testing import CliRunner
 from PIL import Image
 
 from authorpress.audit import audit_site
+from authorpress.cli import cli
 
 
 def test_audit_passes_on_clean_dist(tmp_path: Path) -> None:
@@ -86,3 +88,29 @@ def test_audit_catches_stub_markers_in_prose_but_not_code(tmp_path: Path) -> Non
     )
     clean_report = audit_site(dist)
     assert [w for w in clean_report.warnings if w.category == "stub"] == []
+
+
+def test_audit_cli_reads_site_yaml_denylist_and_merges_cli_and_env(
+    tmp_path: Path, monkeypatch
+) -> None:
+    (tmp_path / "site.yaml").write_text(
+        'site:\n  title: "Test Site"\n  domain: "https://example.org"\n'
+        'author:\n  name: "Pen Name"\n'
+        'opsec:\n  denylist:\n    - "ConfigLeak"\n',
+        encoding="utf-8",
+    )
+    dist = tmp_path / "dist"
+    dist.mkdir()
+    (dist / "index.html").write_text(
+        "<!DOCTYPE html><html><body><main>"
+        "<p>Contains ConfigLeak and CliLeak and EnvLeak.</p>"
+        "</main></body></html>",
+        encoding="utf-8",
+    )
+
+    monkeypatch.setenv("AUTHORPRESS_DENYLIST", "EnvLeak")
+    result = CliRunner().invoke(cli, ["audit", "--root", str(tmp_path), "--denylist", "CliLeak"])
+    assert result.exit_code != 0
+    assert "configleak" in result.output.lower()
+    assert "clileak" in result.output.lower()
+    assert "envleak" in result.output.lower()

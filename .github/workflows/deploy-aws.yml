@@ -16,9 +16,11 @@ on:
       cloudfront_distribution_id:
         type: string
         default: ""
-    secrets:
-      AWS_ROLE_TO_ASSUME:
+      aws_role_to_assume:
+        description: "IAM Role ARN trusting GitHub OIDC for this repository"
+        type: string
         required: true
+    secrets:
       AUTHORPRESS_DENYLIST:
         required: false
 
@@ -63,7 +65,7 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
+          role-to-assume: ${{ inputs.aws_role_to_assume }}
           aws-region: ${{ inputs.aws_region }}
 
       - name: Sync dist/ to S3 without overwriting unchanged media

@@ -142,14 +142,17 @@ def audit(root: Path, denylist: str) -> None:
     site_root = root.resolve()
     dist_dir = site_root / "dist"
     base_url = "/"
+    config_denylist: list[str] = []
     if (site_root / "site.yaml").exists():
         try:
             from .config import load_site_config
 
-            base_url = load_site_config(site_root).site.base_url
+            cfg = load_site_config(site_root)
+            base_url = cfg.site.base_url
+            config_denylist = list(cfg.opsec.denylist)
         except ConfigError:
             base_url = "/"
-    terms = [t.strip() for t in denylist.split(",") if t.strip()]
+    terms = [*config_denylist, *[t.strip() for t in denylist.split(",") if t.strip()]]
     report = audit_site(dist_dir, denylist=terms, base_url=base_url)
     for finding in report.findings:
         click.echo(

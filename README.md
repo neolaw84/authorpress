@@ -164,15 +164,28 @@ Keep your author content repository **private** on GitHub and deploy only the co
 
 ## 5. AuthorPress Studio (Web App)
 
+- **Live Studio**: <https://authorpress-studio.amplify.app>
+- **Zero-Login Sandbox Demo**: <https://authorpress-studio.amplify.app/studio?mode=sandbox>
+- **Multi-CDN Setup Guides**: <https://authorpress-studio.amplify.app/guides/cdn>
+
 For authors who prefer a browser-based workflow over Git CLI and raw YAML, **AuthorPress Studio** (`studio/`, built on Next.js + AWS Amplify Gen 3) provides a lightweight, zero-lock-in editorial workspace scoped to a single GitHub repository:
 
-- **Zero-Login Sandbox Mode** preloaded with an example multi-blog + serialized story site.
-- **Schema-Driven YAML & Frontmatter GUI** generated directly from AuthorPress's Pydantic models.
-- **AuthorPress-Native Live Preview** for `:::accordion`, in-code folding, Mermaid diagrams, and Serial 3-Anchor links.
-- **Theme & BYO-CSS Studio** with a Dark/Light Component Gallery, WCAG contrast checker, and `extend` / `replace` custom CSS support.
-- **Browser-Side Pre-Commit OPSEC Guard** (local Canvas EXIF stripping + denylist/inline-CSS checks) and **Zero-Storage Pass-Through Secrets** encrypted in-browser to GitHub Actions Secrets.
+- **Zero-Login Sandbox Mode** preloaded with an example multi-blog + serialized fiction site.
+- **Schema-Driven YAML, Frontmatter & Workflow GUI** generated directly from AuthorPress's Pydantic v2 models (including `publish.yml` and OPSEC denylist editing).
+- **AuthorPress-Native Live Preview** for `:::accordion`, whole-code & in-code folding, Mermaid diagrams, and Serial 3-Anchor navigation.
+- **Theme & BYO-CSS Studio** with a Dark/Light Component Gallery, live WCAG AA contrast checker, and `extend` / `replace` custom CSS support.
+- **Browser-Side Pre-Commit OPSEC Guard** (local HTML Canvas EXIF stripping, denylist scanning, and inline-CSS checks before committing).
+- **Zero-Trust GitHub & CDN Security**: single-repo-scoped GitHub App tokens with HMAC-signed installation ownership verification, Postgres 17 Row-Level Security (`UNIQUE (installation_id)`), **secretless AWS OIDC** via a 1-click CloudFormation stack (`infra/aws-s3-cloudfront.yaml`), and client-side `libsodium` Pass-Through Secrets for Cloudflare/Bunny.
 
-See [`docs/studio-plan.md`](docs/studio-plan.md) for the Studio architecture and roadmap.
+### Local Studio Quickstart
+
+```powershell
+cd studio
+npm install
+npm run dev
+```
+
+Sandbox Mode (`/studio?mode=sandbox`) works locally with zero environment variables. See [`docs/studio-plan.md`](docs/studio-plan.md) and [`docs/security-model.md`](docs/security-model.md) for the Studio architecture, deployment roadmap, and multi-tenant isolation model.
 
 ---
 
@@ -193,4 +206,6 @@ Explore complete working configurations in [`examples/`](examples/):
 | [`docs/css-and-theming.md`](docs/css-and-theming.md) | Layered external CSS (`@layer`), `--ap-*` token contract, Dark/Light/Sepia & BYO-CSS `extend`/`replace` |
 | [`docs/delta-and-deployment.md`](docs/delta-and-deployment.md) | Delta manifest, invalidation matrix, non-overwrite media/EXIF hygiene, OPSEC audit, multi-CDN workflows |
 | [`docs/studio-plan.md`](docs/studio-plan.md) | AuthorPress Studio (AWS Amplify Gen 3) architecture, modules & 7-day roadmap |
+| [`docs/security-model.md`](docs/security-model.md) | Multi-tenant isolation, HMAC installation ownership verification, repo-pinned tokens, and zero credential storage |
+| [`AMPLIFY_SKILL.md`](AMPLIFY_SKILL.md) | AWS Agent Toolkit `aws-amplify` skill installation proof and Amplify Gen 3 usage summary |
 | [`AGENTS.md`](AGENTS.md) | Operational guide and invariants for AI coding agents working in this repository |

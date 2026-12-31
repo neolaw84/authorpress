@@ -9,6 +9,8 @@ import {
   Menu,
   Moon,
   Palette,
+  PanelLeftClose,
+  PanelLeftOpen,
   PenLine,
   Rocket,
   RotateCcw,
@@ -25,9 +27,11 @@ import { RepoOnboarding } from "@/components/RepoOnboarding";
 import { ThemeStudio } from "@/components/ThemeStudio";
 import { YamlFormBuilder } from "@/components/YamlFormBuilder";
 import {
+  getSiteDenylist,
   loadLocalDenylist,
   runOpsecAudit,
   saveLocalDenylist,
+  setSiteDenylist,
 } from "@/lib/opsec";
 import {
   computeFileChanges,
@@ -72,18 +76,19 @@ export function StudioWorkspace({
   );
   const [repoLabel, setRepoLabel] = useState<string>("");
   const [githubLoadError, setGithubLoadError] = useState<string | null>(null);
-  const [denylist, setDenylist] = useState<string[]>([]);
+  const [localDenylist, setLocalDenylist] = useState<string[]>([]);
   const [hydrated, setHydrated] = useState(false);
   const [selectedPath, setSelectedPath] = useState<string>(DEFAULT_PATH);
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("editor");
   const [uiTheme, setUiTheme] = useState<"dark" | "light">("dark");
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [statusToast, setStatusToast] = useState<string | null>(
     connected ? "GitHub App installation connected." : null,
   );
 
   useEffect(() => {
-    setDenylist(loadLocalDenylist());
+    setLocalDenylist(loadLocalDenylist());
     if (isSandbox) {
       const loaded = loadSandboxFiles();
       setFiles(loaded);
@@ -146,9 +151,25 @@ export function StudioWorkspace({
 
   useEffect(() => {
     if (hydrated) {
-      saveLocalDenylist(denylist);
+      saveLocalDenylist(localDenylist);
     }
-  }, [denylist, hydrated]);
+  }, [localDenylist, hydrated]);
+
+  const denylist = useMemo(
+    () => (files["site.yaml"] ? getSiteDenylist(files["site.yaml"]) : localDenylist),
+    [files, localDenylist],
+  );
+
+  function handleDenylistChange(next: string[]) {
+    if (files["site.yaml"]) {
+      setFiles((prev) => ({
+        ...prev,
+        "site.yaml": setSiteDenylist(prev["site.yaml"], next),
+      }));
+      return;
+    }
+    setLocalDenylist(next);
+  }
 
   const changes = useMemo(() => computeFileChanges(files, baseline), [files, baseline]);
   const changeSet = useMemo(() => new Set(changes.map((c) => c.path)), [changes]);
@@ -274,16 +295,18 @@ export function StudioWorkspace({
         }`}
       >
         <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => setMobileSidebarOpen((v) => !v)}
-            aria-label="Toggle file tree"
-            className={`inline-flex cursor-pointer rounded-md border p-1.5 lg:hidden ${
-              isLight ? "border-slate-300 bg-white" : "border-slate-700 bg-slate-800"
-            }`}
-          >
-            {mobileSidebarOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-          </button>
+          {activeTab === "editor" && (isSandbox || githubState === "ready") && (
+            <button
+              type="button"
+              onClick={() => setMobileSidebarOpen((v) => !v)}
+              aria-label="Toggle file tree"
+              className={`inline-flex cursor-pointer rounded-md border p-1.5 lg:hidden ${
+                isLight ? "border-slate-300 bg-white" : "border-slate-700 bg-slate-800"
+              }`}
+            >
+              {mobileSidebarOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
+          )}
 
           <Link
             href="/"
@@ -407,23 +430,25 @@ export function StudioWorkspace({
         />
       ) : (
       <div className="relative flex min-h-0 flex-1">
-        {/* Desktop Sidebar */}
-        <div className="hidden w-72 shrink-0 lg:block">
-          <FileTree
-            files={files}
-            baseline={baseline}
-            selectedPath={selectedPath}
-            onSelect={handleSelectFile}
-            onCreateFile={handleCreateFile}
-            onDeleteFile={handleDeleteFile}
-            onResetSandbox={handleResetSandbox}
-            isSandbox={isSandbox}
-            isLight={isLight}
-          />
-        </div>
+        {/* Desktop Sidebar (Editor Only) */}
+        {activeTab === "editor" && !sidebarCollapsed && (
+          <div className="hidden w-72 shrink-0 lg:block">
+            <FileTree
+              files={files}
+              baseline={baseline}
+              selectedPath={selectedPath}
+              onSelect={handleSelectFile}
+              onCreateFile={handleCreateFile}
+              onDeleteFile={handleDeleteFile}
+              onResetSandbox={handleResetSandbox}
+              isSandbox={isSandbox}
+              isLight={isLight}
+            />
+          </div>
+        )}
 
-        {/* Mobile Drawer Sidebar */}
-        {mobileSidebarOpen && (
+        {/* Mobile Drawer Sidebar (Editor Only) */}
+        {activeTab === "editor" && mobileSidebarOpen && (
           <div className="fixed inset-0 z-40 flex lg:hidden">
             <div className="w-72 max-w-[85vw] shadow-2xl">
               <FileTree
@@ -457,6 +482,23 @@ export function StudioWorkspace({
                 }`}
               >
                 <div className="flex min-w-0 items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setSidebarCollapsed((v) => !v)}
+                    title={sidebarCollapsed ? "Show File Tree" : "Hide File Tree"}
+                    aria-label={sidebarCollapsed ? "Show File Tree" : "Hide File Tree"}
+                    className={`hidden cursor-pointer rounded border p-1 lg:inline-flex ${
+                      isLight
+                        ? "border-slate-300 bg-white text-slate-600 hover:text-slate-900"
+                        : "border-slate-700 bg-slate-900 text-slate-400 hover:text-slate-100"
+                    }`}
+                  >
+                    {sidebarCollapsed ? (
+                      <PanelLeftOpen className="h-3.5 w-3.5" />
+                    ) : (
+                      <PanelLeftClose className="h-3.5 w-3.5" />
+                    )}
+                  </button>
                   <FolderTree className="h-3.5 w-3.5 shrink-0 text-amber-400" />
                   <span className="truncate font-mono font-medium">{selectedPath}</span>
                   {changeSet.has(selectedPath) && (
@@ -529,6 +571,7 @@ export function StudioWorkspace({
             <YamlFormBuilder
               files={files}
               selectedPath={selectedPath}
+              repoLabel={repoLabel}
               isLight={isLight}
               onUpdateFile={handleUpdateSpecificFile}
               onSelectFile={handleSelectFile}
@@ -552,7 +595,7 @@ export function StudioWorkspace({
               files={files}
               denylist={denylist}
               isLight={isLight}
-              onDenylistChange={setDenylist}
+              onDenylistChange={handleDenylistChange}
               onAddCleanImage={handleAddCleanImage}
               onOpenFile={(path) => {
                 setSelectedPath(path);
@@ -564,6 +607,7 @@ export function StudioWorkspace({
           {activeTab === "publish" && (
             <PublishPanel
               files={files}
+              baselinePublishYaml={baseline[".github/workflows/publish.yml"]}
               changes={changes}
               isSandbox={isSandbox}
               isLight={isLight}
@@ -573,6 +617,10 @@ export function StudioWorkspace({
               onRevertFile={handleRevertFile}
               onResetSandbox={handleResetSandbox}
               onUpdateFile={handleUpdateSpecificFile}
+              onOpenYamlFile={(path) => {
+                setSelectedPath(path);
+                setActiveTab("yaml");
+              }}
               onCommitSuccess={(committed) => {
                 setBaseline(committed);
                 showToast("Committed changes to GitHub.");

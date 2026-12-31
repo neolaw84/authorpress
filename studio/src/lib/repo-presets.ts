@@ -24,6 +24,7 @@ export function buildPresetFiles(opts: PresetOptions): Record<string, string> {
     targetName: opts.cdnTarget,
     region: opts.awsRegion,
     distributionOrUrlMap: opts.cloudfrontDistributionId,
+    awsRoleToAssume: "",
   });
 
   if (opts.preset === "two-blogs-serial") {

@@ -10,7 +10,11 @@ import {
   FileSpreadsheet,
   Plus,
   Trash2,
+  X,
 } from "lucide-react";
+import { PublishWorkflowForm } from "@/components/PublishWorkflowForm";
+import { parseAwsPublishWorkflowYaml } from "@/lib/cdn-workflows";
+import { normalizeDenylistTerms } from "@/lib/opsec";
 import siteSchema from "@/schemas/site.schema.json";
 import serialSchema from "@/schemas/serial.schema.json";
 import volumeSchema from "@/schemas/volume.schema.json";
@@ -18,6 +22,7 @@ import volumeSchema from "@/schemas/volume.schema.json";
 interface YamlFormBuilderProps {
   files: Record<string, string>;
   selectedPath: string;
+  repoLabel?: string;
   isLight: boolean;
   onUpdateFile: (path: string, content: string) => void;
   onSelectFile: (path: string) => void;
@@ -43,6 +48,7 @@ function asObj(val: unknown): Record<string, unknown> {
 export function YamlFormBuilder({
   files,
   selectedPath,
+  repoLabel,
   isLight,
   onUpdateFile,
   onSelectFile,
@@ -62,10 +68,33 @@ export function YamlFormBuilder({
 
   const [rawMode, setRawMode] = useState(false);
   const [siteTab, setSiteTab] = useState<SiteSectionTab>("identity");
+  const [newDenylistTerm, setNewDenylistTerm] = useState("");
 
   const rawText = files[activeYamlPath] ?? "";
+  const isPublishWorkflow = activeYamlPath === ".github/workflows/publish.yml";
 
   const validation = useMemo(() => {
+    if (isPublishWorkflow) {
+      const wf = parseAwsPublishWorkflowYaml(rawText);
+      try {
+        const parsed = yaml.load(rawText);
+        return {
+          parsed:
+            parsed && typeof parsed === "object" && !Array.isArray(parsed)
+              ? (parsed as Record<string, unknown>)
+              : null,
+          valid: wf.validYaml && wf.errors.length === 0,
+          errors: wf.errors,
+        };
+      } catch {
+        return {
+          parsed: null,
+          valid: false,
+          errors: wf.errors,
+        };
+      }
+    }
+
     try {
       const parsed = yaml.load(rawText);
       if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
@@ -212,6 +241,31 @@ export function YamlFormBuilder({
   const collections = Array.isArray(doc.collections)
     ? (doc.collections as Array<Record<string, unknown>>)
     : [];
+  const siteDenylist = Array.isArray(opsec.denylist)
+    ? normalizeDenylistTerms(
+        opsec.denylist.filter((item): item is string => typeof item === "string"),
+      )
+    : [];
+
+  function handleAddDenylistTerm(e: React.FormEvent) {
+    e.preventDefault();
+    const trimmed = newDenylistTerm.trim();
+    if (!trimmed) return;
+    updateSectionField(
+      "opsec",
+      "denylist",
+      normalizeDenylistTerms([...siteDenylist, trimmed]),
+    );
+    setNewDenylistTerm("");
+  }
+
+  function handleRemoveDenylistTerm(term: string) {
+    updateSectionField(
+      "opsec",
+      "denylist",
+      siteDenylist.filter((item) => item !== term),
+    );
+  }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -255,8 +309,10 @@ export function YamlFormBuilder({
               <AlertTriangle className="h-3.5 w-3.5" />
             )}
             {validation.valid
-              ? "Pydantic Schema Valid"
-              : `${validation.errors.length} Schema Error(s)`}
+              ? isPublishWorkflow
+                ? "AWS OIDC Workflow Valid"
+                : "Pydantic Schema Valid"
+              : `${validation.errors.length} ${isPublishWorkflow ? "Workflow" : "Schema"} Issue(s)`}
           </span>
         </div>
 
@@ -299,6 +355,19 @@ export function YamlFormBuilder({
       ) : (
         <div className="flex-1 overflow-y-auto p-6">
           <div className="mx-auto max-w-4xl space-y-5">
+            {isPublishWorkflow && (
+              <div className={cardClass}>
+                <PublishWorkflowForm
+                  workflowYaml={rawText}
+                  repoLabel={repoLabel}
+                  isLight={isLight}
+                  mode="live"
+                  showCloudFormationCard={true}
+                  onChangeYaml={(nextYaml) => onUpdateFile(activeYamlPath, nextYaml)}
+                />
+              </div>
+            )}
+
             {fileName === "site.yaml" && (
               <>
                 <div className="flex flex-wrap gap-1.5">
@@ -742,6 +811,66 @@ export function YamlFormBuilder({
                             className={inputClass}
                           />
                         </label>
+                      </div>
+                    </div>
+
+                    <div className={`${cardClass} md:col-span-2`}>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="text-sm font-semibold">Identity Denylist (`opsec.denylist`)</h3>
+                        <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-medium text-emerald-400">
+                          Synced with OPSEC Guard &amp; CI
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs text-slate-400">
+                        Declarative list of private terms stored in{" "}
+                        <code className="text-amber-300">site.yaml</code> for your private repo and
+                        checked automatically by Studio&apos;s OPSEC Guard and{" "}
+                        <code className="text-amber-300">authorpress audit</code>.
+                      </p>
+
+                      <form onSubmit={handleAddDenylistTerm} className="mt-3 flex gap-2">
+                        <input
+                          type="text"
+                          value={newDenylistTerm}
+                          onChange={(e) => setNewDenylistTerm(e.target.value)}
+                          placeholder="Real name, personal email, city..."
+                          className={`mt-0 flex-1 rounded-md border px-2.5 py-1.5 text-xs ${
+                            isLight
+                              ? "border-slate-300 bg-white text-slate-900"
+                              : "border-slate-700 bg-slate-950 text-slate-100"
+                          }`}
+                        />
+                        <button
+                          type="submit"
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-md bg-amber-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-amber-400"
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                          Add Term
+                        </button>
+                      </form>
+
+                      <div className="mt-3 flex flex-wrap gap-1.5">
+                        {siteDenylist.length === 0 ? (
+                          <span className="text-xs text-slate-500">
+                            No denylist terms configured yet.
+                          </span>
+                        ) : (
+                          siteDenylist.map((term) => (
+                            <span
+                              key={term}
+                              className="inline-flex items-center gap-1 rounded-full border border-slate-700 bg-slate-800/80 px-2.5 py-0.5 text-xs text-slate-200"
+                            >
+                              <span>{term}</span>
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveDenylistTerm(term)}
+                                className="cursor-pointer text-slate-400 hover:text-rose-400"
+                              >
+                                <X className="h-3 w-3" />
+                              </button>
+                            </span>
+                          ))
+                        )}
                       </div>
                     </div>
                   </div>

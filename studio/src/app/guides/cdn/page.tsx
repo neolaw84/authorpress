@@ -23,6 +23,7 @@ export default function CdnGuidesPage() {
     targetName: guide.targetPlaceholder,
     region: "us-east-1",
     distributionOrUrlMap: "E1A2B3C4D5E6F7",
+    awsRoleToAssume: "arn:aws:iam::123456789012:role/authorpress-site-github-deployer",
   });
   const cfnLaunchUrl = getCloudFormationLaunchUrl();
   const isQuickCreate = hasPublicCloudFormationS3Url();
@@ -59,13 +60,14 @@ export default function CdnGuidesPage() {
       <div className="mt-6 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-xs text-emerald-200">
         <div className="flex items-center gap-2 font-semibold text-emerald-300">
           <ShieldCheck className="h-4 w-4" />
-          Zero-Credential-Storage Guarantee
+          100% Secretless &amp; Zero-Credential-Storage Guarantee
         </div>
         <p className="mt-1 leading-relaxed">
-          AuthorPress Studio never stores your IAM Role ARN or AWS keys in its database. When you
-          use Pass-Through Secrets inside the Publish tab, your browser encrypts{" "}
-          <code className="text-amber-300">AWS_ROLE_TO_ASSUME</code> with your repository&apos;s
-          Curve25519 Actions public key before sending ciphertext directly to GitHub.
+          AuthorPress Studio never stores your IAM Role ARN or AWS keys in its database. For AWS
+          S3 + CloudFront, even GitHub Actions needs zero secrets — your OIDC{" "}
+          <code className="text-amber-300">aws_role_to_assume</code> ARN, bucket, and CloudFront ID
+          live declaratively in <code className="text-amber-300">.github/workflows/publish.yml</code>{" "}
+          inside your private repository, editable in YAML GUI.
         </p>
       </div>
 
@@ -141,32 +143,20 @@ export default function CdnGuidesPage() {
             <div>
               <h3 className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-slate-300 uppercase">
                 <KeyRound className="h-3.5 w-3.5 text-amber-400" />
-                GitHub Actions Secrets
+                Zero GitHub Actions Secrets Required
               </h3>
-              <ul className="mt-2 space-y-2 text-xs">
-                {guide.requiredSecrets.map((sec) => (
-                  <li
-                    key={sec.name}
-                    className="rounded-lg border border-slate-800 bg-slate-950/70 p-2.5"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <code className="font-mono font-semibold text-amber-300">
-                        {sec.name}
-                      </code>
-                      <span
-                        className={`rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${
-                          sec.required
-                            ? "bg-amber-500/20 text-amber-300"
-                            : "bg-slate-800 text-slate-400"
-                        }`}
-                      >
-                        {sec.required ? "Required" : "Optional"}
-                      </span>
-                    </div>
-                    <p className="mt-1 text-slate-400">{sec.description}</p>
-                  </li>
-                ))}
-              </ul>
+              <div className="mt-2 rounded-lg border border-slate-800 bg-slate-950/70 p-3 text-xs text-slate-300">
+                <p className="leading-relaxed">
+                  GitHub Actions exchanges a short-lived OIDC JWT for temporary AWS credentials via{" "}
+                  <code className="text-amber-300">aws_role_to_assume</code>. No static AWS access
+                  keys or GitHub Actions Secrets are needed.
+                </p>
+                <p className="mt-2 text-slate-400">
+                  Private identity terms for <code className="text-amber-300">authorpress audit</code>{" "}
+                  are stored declaratively in <code className="text-amber-300">site.yaml</code> under{" "}
+                  <code className="text-amber-300">opsec.denylist</code>.
+                </p>
+              </div>
             </div>
           </div>
 

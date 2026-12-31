@@ -1,3 +1,4 @@
+import yaml from "js-yaml";
 import { parseFrontmatter } from "@/lib/frontmatter";
 import { isImageDataUri } from "@/lib/sandbox-fs";
 
@@ -213,6 +214,76 @@ function resolveRelativePath(fromFile: string, target: string): string {
   return combined.join("/");
 }
 
+export function normalizeDenylistTerms(terms: string[]): string[] {
+  const cleaned: string[] = [];
+  const seen = new Set<string>();
+  for (const term of terms) {
+    const trimmed = term.trim();
+    if (!trimmed) continue;
+    const key = trimmed.toLowerCase();
+    if (!seen.has(key)) {
+      cleaned.push(trimmed);
+      seen.add(key);
+    }
+  }
+  return cleaned;
+}
+
+export function getSiteDenylist(siteYamlText: string | undefined): string[] {
+  if (!siteYamlText) return [];
+  try {
+    const parsed = yaml.load(siteYamlText);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return [];
+    const doc = parsed as Record<string, unknown>;
+    const opsec =
+      doc.opsec && typeof doc.opsec === "object" && !Array.isArray(doc.opsec)
+        ? (doc.opsec as Record<string, unknown>)
+        : null;
+    if (!opsec || !Array.isArray(opsec.denylist)) return [];
+    return normalizeDenylistTerms(
+      opsec.denylist.filter((item): item is string => typeof item === "string"),
+    );
+  } catch {
+    return [];
+  }
+}
+
+export function setSiteDenylist(siteYamlText: string, terms: string[]): string {
+  try {
+    const parsed = yaml.load(siteYamlText);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return siteYamlText;
+    }
+    const doc = { ...(parsed as Record<string, unknown>) };
+    const existingOpsec =
+      doc.opsec && typeof doc.opsec === "object" && !Array.isArray(doc.opsec)
+        ? { ...(doc.opsec as Record<string, unknown>) }
+        : {};
+    existingOpsec.denylist = normalizeDenylistTerms(terms);
+    doc.opsec = existingOpsec;
+    return yaml.dump(doc, { lineWidth: -1, noRefs: true, sortKeys: false });
+  } catch {
+    return siteYamlText;
+  }
+}
+
+function getDenylistScanText(path: string, content: string): string {
+  if (path !== "site.yaml") return content;
+  try {
+    const parsed = yaml.load(content);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return content;
+    const doc = { ...(parsed as Record<string, unknown>) };
+    if (doc.opsec && typeof doc.opsec === "object" && !Array.isArray(doc.opsec)) {
+      const opsecCopy = { ...(doc.opsec as Record<string, unknown>) };
+      delete opsecCopy.denylist;
+      doc.opsec = opsecCopy;
+    }
+    return yaml.dump(doc, { lineWidth: -1, noRefs: true, sortKeys: false });
+  } catch {
+    return content;
+  }
+}
+
 /**
  * Scan workspace files for OPSEC denylist terms, inline CSS, legacy draft keys,
  * WIP markers, broken relative .md links, and empty image alt attributes.
@@ -222,15 +293,15 @@ export function runOpsecAudit(
   denylist: string[],
 ): OpsecAuditReport {
   const issues: OpsecIssue[] = [];
-  const cleanDenylist = denylist.map((t) => t.trim()).filter(Boolean);
+  const cleanDenylist = normalizeDenylistTerms(denylist);
   let scannedFiles = 0;
 
   for (const [path, content] of Object.entries(files).sort(([a], [b]) => a.localeCompare(b))) {
     if (isImageDataUri(content)) continue;
     scannedFiles += 1;
 
-    // 1. Denylist terms across all non-binary files
-    const lowerContent = content.toLowerCase();
+    // 1. Denylist terms across all non-binary files (excluding site.yaml's own opsec.denylist list)
+    const lowerContent = getDenylistScanText(path, content).toLowerCase();
     for (const term of cleanDenylist) {
       if (lowerContent.includes(term.toLowerCase())) {
         issues.push({

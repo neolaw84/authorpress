@@ -1,3 +1,5 @@
+import yaml from "js-yaml";
+
 export type CdnProvider = "cloudflare" | "aws" | "gcp" | "bunny";
 
 export interface CdnSecretSpec {
@@ -66,25 +68,12 @@ export const CDN_GUIDES: Record<CdnProvider, CdnGuide> = {
     workflowFile: "deploy-aws.yml",
     targetFieldLabel: "S3 Bucket Name",
     targetPlaceholder: "my-author-site-bucket",
-    requiredSecrets: [
-      {
-        name: "AWS_ROLE_TO_ASSUME",
-        label: "AWS IAM Role ARN",
-        required: true,
-        description: "IAM Role trusting token.actions.githubusercontent.com for this single repo.",
-      },
-      {
-        name: "AUTHORPRESS_DENYLIST",
-        label: "OPSEC Denylist (Optional)",
-        required: false,
-        description: "Comma-separated private terms checked by `authorpress audit` in CI.",
-      },
-    ],
+    requiredSecrets: [],
     setupSteps: [
       "Launch the AuthorPress CloudFormation stack (infra/aws-s3-cloudfront.yaml) in AWS Console — fill in BucketName, GitHubOwner, and GitHubRepo.",
-      "CloudFormation atomically creates your Private S3 Bucket, CloudFront Distribution with OAC, directory index rewrite Function, AWS Shield Standard protection, and single-repo OIDC IAM Role.",
-      "Copy RoleArn from CloudFormation Outputs and encrypt it into AWS_ROLE_TO_ASSUME via Pass-Through Secrets.",
-      "Copy BucketName, AwsRegion, and DistributionId into .github/workflows/publish.yml and click Trigger Publish Now.",
+      "CloudFormation atomically creates your Private S3 Bucket, CloudFront Distribution with OAC, directory index rewrite Function, AWS Shield Standard protection, and single-repo OIDC IAM Role — then outputs AwsRegion, BucketName, DistributionId, RoleArn, and SiteUrl.",
+      "Paste those outputs directly into .github/workflows/publish.yml via AuthorPress Studio (Publish Setup or YAML GUI) — zero GitHub Actions Secrets required.",
+      "Commit .github/workflows/publish.yml to main and click Commit & Publish to deploy automatically.",
     ],
   },
   gcp: {
@@ -203,12 +192,129 @@ export function getCloudFormationLaunchUrl(opts?: {
   return `https://${region}.console.aws.amazon.com/cloudformation/home?region=${encodeURIComponent(region)}#/stacks/quickcreate?${params.toString()}`;
 }
 
+export interface ParsedAwsPublishConfig {
+  awsRegion: string;
+  s3Bucket: string;
+  cloudfrontDistributionId: string;
+  awsRoleToAssume: string;
+  siteUrl: string;
+  enableSchedule: boolean;
+  validYaml: boolean;
+  isConfigured: boolean;
+  errors: string[];
+}
+
+export function parseAwsPublishWorkflowYaml(yamlText: string | undefined): ParsedAwsPublishConfig {
+  const emptyResult: ParsedAwsPublishConfig = {
+    awsRegion: "us-east-1",
+    s3Bucket: "",
+    cloudfrontDistributionId: "",
+    awsRoleToAssume: "",
+    siteUrl: "",
+    enableSchedule: false,
+    validYaml: false,
+    isConfigured: false,
+    errors: [],
+  };
+
+  if (!yamlText || !yamlText.trim()) {
+    return {
+      ...emptyResult,
+      errors: ["Workflow file .github/workflows/publish.yml is not created yet."],
+    };
+  }
+
+  const siteUrlMatch = /^#\s*site_url:\s*(.+)$/im.exec(yamlText);
+  const commentSiteUrl = siteUrlMatch ? siteUrlMatch[1].trim() : "";
+
+  try {
+    const parsed = yaml.load(yamlText);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return {
+        ...emptyResult,
+        siteUrl: commentSiteUrl,
+        errors: ["Root YAML value must be a mapping object."],
+      };
+    }
+
+    const doc = parsed as Record<string, unknown>;
+    const triggers =
+      doc.on && typeof doc.on === "object" && !Array.isArray(doc.on)
+        ? (doc.on as Record<string, unknown>)
+        : {};
+    const jobs =
+      doc.jobs && typeof doc.jobs === "object" && !Array.isArray(doc.jobs)
+        ? (doc.jobs as Record<string, unknown>)
+        : {};
+    const deploy =
+      jobs.deploy && typeof jobs.deploy === "object" && !Array.isArray(jobs.deploy)
+        ? (jobs.deploy as Record<string, unknown>)
+        : {};
+    const withInputs =
+      deploy.with && typeof deploy.with === "object" && !Array.isArray(deploy.with)
+        ? (deploy.with as Record<string, unknown>)
+        : {};
+
+    const awsRegion =
+      typeof withInputs.aws_region === "string" && withInputs.aws_region.trim()
+        ? withInputs.aws_region.trim()
+        : "us-east-1";
+    const s3Bucket =
+      typeof withInputs.s3_bucket === "string" ? withInputs.s3_bucket.trim() : "";
+    const cloudfrontDistributionId =
+      typeof withInputs.cloudfront_distribution_id === "string"
+        ? withInputs.cloudfront_distribution_id.trim()
+        : "";
+    const awsRoleToAssume =
+      typeof withInputs.aws_role_to_assume === "string"
+        ? withInputs.aws_role_to_assume.trim()
+        : "";
+    const enableSchedule = Boolean(triggers.schedule);
+
+    const errors: string[] = [];
+    if (!s3Bucket) {
+      errors.push("jobs.deploy.with.s3_bucket: required private S3 bucket name.");
+    }
+    if (!awsRoleToAssume) {
+      errors.push("jobs.deploy.with.aws_role_to_assume: required IAM OIDC Role ARN.");
+    } else if (awsRoleToAssume.includes("123456789012")) {
+      errors.push(
+        "jobs.deploy.with.aws_role_to_assume: replace the example account ID 123456789012 with your real AWS RoleArn.",
+      );
+    }
+
+    const isConfigured = Boolean(
+      s3Bucket && awsRoleToAssume && !awsRoleToAssume.includes("123456789012"),
+    );
+
+    return {
+      awsRegion,
+      s3Bucket,
+      cloudfrontDistributionId,
+      awsRoleToAssume,
+      siteUrl: commentSiteUrl,
+      enableSchedule,
+      validYaml: true,
+      isConfigured,
+      errors,
+    };
+  } catch (err) {
+    return {
+      ...emptyResult,
+      siteUrl: commentSiteUrl,
+      errors: [err instanceof Error ? err.message : "Invalid YAML syntax."],
+    };
+  }
+}
+
 export function generatePublishWorkflowYaml(opts: {
   provider: CdnProvider;
   targetName: string;
   region?: string;
   hostname?: string;
   distributionOrUrlMap?: string;
+  awsRoleToAssume?: string;
+  siteUrl?: string;
   deployTarget?: "pages" | "r2";
   enableSchedule?: boolean;
 }): string {
@@ -244,8 +350,12 @@ export function generatePublishWorkflowYaml(opts: {
   }
 
   if (opts.provider === "aws") {
-    return [
-      "name: Publish Author Site (AWS S3 + CloudFront OIDC)",
+    const cleanSiteUrl = opts.siteUrl?.trim() || "";
+    const lines = ["name: Publish Author Site (AWS S3 + CloudFront OIDC)"];
+    if (cleanSiteUrl) {
+      lines.push(`# site_url: ${cleanSiteUrl}`);
+    }
+    lines.push(
       "",
       "on:",
       "  push:",
@@ -265,11 +375,10 @@ export function generatePublishWorkflowYaml(opts: {
       `      aws_region: "${opts.region?.trim() || "us-east-1"}"`,
       `      s3_bucket: "${target}"`,
       `      cloudfront_distribution_id: "${opts.distributionOrUrlMap?.trim() || ""}"`,
-      "    secrets:",
-      "      AWS_ROLE_TO_ASSUME: ${{ secrets.AWS_ROLE_TO_ASSUME }}",
-      "      AUTHORPRESS_DENYLIST: ${{ secrets.AUTHORPRESS_DENYLIST }}",
+      `      aws_role_to_assume: "${opts.awsRoleToAssume?.trim() || ""}"`,
       "",
-    ].join("\n");
+    );
+    return lines.join("\n");
   }
 
   if (opts.provider === "gcp") {

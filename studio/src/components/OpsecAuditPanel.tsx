@@ -110,17 +110,19 @@ export function OpsecAuditPanel({
         </div>
 
         <div className="grid gap-6 md:grid-cols-2">
-          {/* Local-Only Denylist */}
+          {/* Synced Denylist */}
           <div className={cardClass}>
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-semibold">Identity Denylist</h3>
               <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-medium text-emerald-400">
-                Local Browser Only
+                Synced with site.yaml
               </span>
             </div>
             <p className="mt-1 text-xs text-slate-400">
-              Terms added here stay in <code className="text-amber-300">localStorage</code> and are
-              never sent to any server.
+              Stored in <code className="text-amber-300">site.yaml</code> (
+              <code className="text-amber-300">opsec.denylist</code>) in your private repo and
+              enforced by both Studio&apos;s pre-commit guard and CI{" "}
+              <code className="text-amber-300">authorpress audit</code>.
             </p>
 
             <form onSubmit={handleAddTerm} className="mt-3 flex gap-2">

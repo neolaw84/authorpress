@@ -464,6 +464,13 @@
           "default": false,
           "title": "Emit Generator Meta",
           "type": "boolean"
+        },
+        "denylist": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Denylist",
+          "type": "array"
         }
       },
       "title": "OpsecConfig",
